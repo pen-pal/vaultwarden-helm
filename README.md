@@ -1,5 +1,7 @@
 # Vaultwarden Helm Chart
 
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/vault-warden-helm-chart)](https://artifacthub.io/packages/search?repo=vault-warden-helm-chart)
+
 Deploy the upstream Vaultwarden password manager on Kubernetes. The chart starts one non-root replica with SQLite on a retained PVC, a private ClusterIP Service, and public registration disabled.
 
 **Chart:** `0.1.1` · **Vaultwarden:** `1.37.5` · **Kubernetes:** `1.30+` · **License:** MIT
