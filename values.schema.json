@@ -7,15 +7,15 @@
     "nameOverride": {"type": "string"},
     "fullnameOverride": {"type": "string"},
     "commonLabels": {"$ref": "#/definitions/strings"},
-    "replicaCount": {"type": "integer", "minimum": 0, "maximum": 1},
+    "replicaCount": {"description": "Number of Vaultwarden Pods. Keep one replica for normal operation or use zero for offline maintenance.", "type": "integer", "minimum": 0, "maximum": 1},
     "image": {
       "type": "object",
       "additionalProperties": false,
       "required": ["repository", "pullPolicy"],
       "properties": {
         "repository": {"type": "string", "minLength": 1},
-        "tag": {"type": "string"},
-        "digest": {"type": "string", "pattern": "^(sha256:[a-fA-F0-9]{64})?$"},
+        "tag": {"description": "Vaultwarden image tag. Leave empty to use the chart application version. Pin a tag when migrating an existing installation.", "type": "string"},
+        "digest": {"description": "Optional SHA-256 image digest. A digest takes precedence over the image tag.", "type": "string", "pattern": "^(sha256:[a-fA-F0-9]{64})?$"},
         "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]}
       }
     },
@@ -25,9 +25,9 @@
       "additionalProperties": false,
       "required": ["domain", "signupsAllowed", "invitationsAllowed", "webVaultEnabled", "adminToken"],
       "properties": {
-        "domain": {"type": "string", "pattern": "^https?://(\\[[A-Fa-f0-9:.]+\\]|[A-Za-z0-9][A-Za-z0-9.-]*)(:[0-9]{1,5})?/?$"},
-        "bindAddress": {"type": "string", "minLength": 1},
-        "signupsAllowed": {"type": "boolean"},
+        "domain": {"description": "Client-facing origin, including the scheme. Use the exact public HTTPS origin when enabling an Ingress or HTTPRoute.", "type": "string", "pattern": "^https?://(\\[[A-Fa-f0-9:.]+\\]|[A-Za-z0-9][A-Za-z0-9.-]*)(:[0-9]{1,5})?/?$"},
+        "bindAddress": {"description": "Address Rocket listens on inside the Pod. Choose :: for an IPv6-only Pod network.", "type": "string", "minLength": 1},
+        "signupsAllowed": {"description": "Allow public account registration. Leave disabled after bootstrapping the first user unless public signups are intentional.", "type": "boolean"},
         "invitationsAllowed": {"type": "boolean"},
         "webVaultEnabled": {"type": "boolean"},
         "adminToken": {
@@ -35,8 +35,8 @@
           "additionalProperties": false,
           "required": ["key"],
           "properties": {
-            "existingSecret": {"type": "string"},
-            "key": {"$ref": "#/definitions/key"}
+            "existingSecret": {"description": "Name of an existing Secret containing the admin token. Store an Argon2 PHC hash. Leave empty to disable the chart-managed token.", "type": "string"},
+            "key": {"description": "Key containing the admin token in the existing Secret.", "$ref": "#/definitions/key"}
           }
         }
       }
@@ -46,51 +46,53 @@
       "additionalProperties": false,
       "required": ["type", "key"],
       "properties": {
-        "type": {"enum": ["sqlite", "postgresql", "mysql"]},
-        "existingSecret": {"type": "string"},
-        "key": {"$ref": "#/definitions/key"}
+        "type": {"description": "Database backend. SQLite stores the database under /data. PostgreSQL and MySQL/MariaDB require an external service and a Secret-backed URL.", "enum": ["sqlite", "postgresql", "mysql"]},
+        "existingSecret": {"description": "Name of the existing Secret containing the PostgreSQL or MySQL/MariaDB connection URL.", "type": "string"},
+        "key": {"description": "Key holding the connection URL in the database Secret.", "$ref": "#/definitions/key"}
       }
     },
     "smtp": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled": {"type": "boolean"},
+        "enabled": {"description": "Send outgoing email through an SMTP relay. Provide the host and sender address when enabled.", "type": "boolean"},
         "host": {"type": "string"},
         "from": {"type": "string"},
-        "security": {"enum": ["starttls", "force_tls", "off"]},
+        "security": {"description": "SMTP transport security mode supported by Vaultwarden. The default mode is starttls.", "enum": ["starttls", "force_tls", "off"]},
         "port": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/port"}]},
-        "existingSecret": {"type": "string"},
+        "existingSecret": {"description": "Optional existing Secret containing SMTP credentials. Leave empty for a relay that does not require authentication.", "type": "string"},
         "usernameKey": {"$ref": "#/definitions/key"},
         "passwordKey": {"$ref": "#/definitions/key"}
       }
     },
     "env": {
+      "description": "Non-sensitive Vaultwarden environment overrides. Values are converted to strings. Use Secret references for credentials.",
       "type": "object",
       "additionalProperties": {"type": ["string", "number", "boolean"]}
     },
     "extraEnv": {
+      "description": "Additional native Kubernetes env entries, including Secret and ConfigMap key references.",
       "type": "array",
       "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}}}
     },
-    "envFrom": {"$ref": "#/definitions/objects"},
-    "extraVolumes": {"$ref": "#/definitions/objects"},
-    "extraVolumeMounts": {"$ref": "#/definitions/objects"},
+    "envFrom": {"description": "Native Kubernetes envFrom entries that import variables from existing Secrets or ConfigMaps.", "$ref": "#/definitions/objects"},
+    "extraVolumes": {"description": "Additional Kubernetes volumes for configuration, certificates, or CSI Secret mounts.", "$ref": "#/definitions/objects"},
+    "extraVolumeMounts": {"description": "Additional Vaultwarden container mounts. Give volumes and mount paths unique names.", "$ref": "#/definitions/objects"},
     "persistence": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled": {"type": "boolean"},
-        "existingClaim": {"type": "string"},
-        "storageClass": {"type": ["string", "null"]},
+        "enabled": {"description": "Keep /data on a PVC. Disabling persistence uses temporary storage that disappears when the Pod is replaced.", "type": "boolean"},
+        "existingClaim": {"description": "Name of an existing PVC in the release namespace. The chart mounts this claim without managing its lifecycle.", "type": "string"},
+        "storageClass": {"description": "StorageClass for a new claim. Null selects the cluster default. An empty string explicitly requests no StorageClass.", "type": ["string", "null"]},
         "accessModes": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
           "items": {"enum": ["ReadWriteOnce", "ReadWriteOncePod", "ReadWriteMany"]}
         },
-        "size": {"type": "string", "minLength": 1},
-        "retain": {"type": "boolean"},
+        "size": {"description": "Requested capacity for a chart-created PVC. Changing this value does not resize an existing claim on storage that disallows expansion.", "type": "string", "minLength": 1},
+        "retain": {"description": "Keep the chart-created PVC after Helm uninstall. Backups are still required.", "type": "boolean"},
         "annotations": {"$ref": "#/definitions/strings"}
       }
     },
@@ -100,7 +102,7 @@
       "properties": {
         "type": {"enum": ["ClusterIP", "NodePort", "LoadBalancer"]},
         "port": {"$ref": "#/definitions/port"},
-        "targetPort": {"type": "integer", "minimum": 1024, "maximum": 65535},
+        "targetPort": {"description": "Unprivileged HTTP and WebSocket port on the Vaultwarden container.", "type": "integer", "minimum": 1024, "maximum": 65535},
         "nodePort": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/port"}]},
         "annotations": {"$ref": "#/definitions/strings"},
         "spec": {"type": "object"}
@@ -110,27 +112,27 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled": {"type": "boolean"},
+        "enabled": {"description": "Create a standard Kubernetes Ingress. Requires an Ingress controller and a public HTTPS domain.", "type": "boolean"},
         "className": {"type": "string"},
         "host": {"type": "string"},
         "annotations": {"$ref": "#/definitions/strings"},
-        "tls": {"type": "object", "additionalProperties": false, "properties": {"secretName": {"type": "string"}}}
+        "tls": {"type": "object", "additionalProperties": false, "properties": {"secretName": {"description": "Name of the TLS Secret in the release namespace. Leave empty when HTTPS terminates upstream.", "type": "string"}}}
       }
     },
     "httpRoute": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled": {"type": "boolean"},
+        "enabled": {"description": "Create a Gateway API HTTPRoute for an existing HTTPS Gateway listener.", "type": "boolean"},
         "annotations": {"$ref": "#/definitions/strings"},
         "hostnames": {"type": "array", "items": {"type": "string"}},
-        "parentRefs": {"$ref": "#/definitions/objects"}
+        "parentRefs": {"description": "Gateway listener references. Include the Gateway namespace and listener sectionName when needed.", "$ref": "#/definitions/objects"}
       }
     },
     "networkPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {"enabled": {"type": "boolean"}, "spec": {"type": "object"}}
+      "properties": {"enabled": {"type": "boolean"}, "spec": {"description": "NetworkPolicy rules. The chart supplies the workload selector. Include policyTypes and allow the proxy and Helm test traffic as appropriate.", "type": "object"}}
     },
     "serviceAccount": {
       "type": "object",
@@ -143,7 +145,7 @@
       }
     },
     "resources": {"type": "object"},
-    "podSecurityContext": {"type": "object"},
+    "podSecurityContext": {"description": "Pod identity and filesystem group. Match the effective UID/GID and volume permissions when reusing a claim.", "type": "object"},
     "securityContext": {"type": "object"},
     "podAnnotations": {"$ref": "#/definitions/strings"},
     "podLabels": {"$ref": "#/definitions/strings"},
@@ -158,7 +160,7 @@
     "tests": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {"enabled": {"type": "boolean"}, "image": {"type": "string", "minLength": 1}}
+      "properties": {"enabled": {"description": "Render a Helm test that checks the Vaultwarden Service health endpoint from inside the cluster.", "type": "boolean"}, "image": {"type": "string", "minLength": 1}}
     }
   },
   "definitions": {
