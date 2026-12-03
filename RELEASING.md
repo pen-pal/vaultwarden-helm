@@ -5,4 +5,18 @@
 3. Push `chart-v<VERSION>` from a commit on the default branch. GitHub Pages publishes the versioned archive and keeps previous version tags in the index. Do not move published tags.
 4. Verify with `helm repo update vaultwarden-chart` and `helm pull vaultwarden-chart/vaultwarden --version VERSION`.
 
-Artifact Hub can index the HTTPS chart repository at `https://pen-pal.github.io/vault-warden-helm-chart/`. Add the repository as type Helm under the publisher account. To enable verified publisher status, place the assigned repository ID in `artifacthub-repo.yml` at the root of the repository and republish. [Artifact Hub publisher guide](https://artifacthub.io/docs/topics/repositories/)
+## List the chart on Artifact Hub
+
+In the signed-in Artifact Hub control panel, open **Repositories → Add** and enter these values.
+
+| Field | Value |
+| --- | --- |
+| Owner | Your Artifact Hub account, or the organization that will maintain the chart |
+| Kind | Helm |
+| Name | `vault-warden-helm-chart` |
+| Display name | `Vaultwarden Helm Chart` |
+| URL | `https://pen-pal.github.io/vault-warden-helm-chart/` |
+
+Use the public repository root. Artifact Hub reads `index.yaml` and the chart archives from that URL. The repository name becomes part of the public package URL and is permanent after saving. Leave authentication fields empty.
+
+For verified publisher status, copy the repository ID shown in the control panel and put it in `artifacthub-repo.yml` with the key `repositoryID`, then republish. Artifact Hub verifies the chart publisher on a subsequent indexing run. [Artifact Hub publisher guide](https://artifacthub.io/docs/topics/repositories/)

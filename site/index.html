@@ -1,33 +1,83 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A community Vaultwarden Helm chart with durable storage, verified recovery and optional HTTPS routing.">
-<title>Vaultwarden Helm Chart</title>
-<style>
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.6; }
-body { margin: 0 auto; max-width: 54rem; padding: 3rem 1.25rem; }
-h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
-pre { overflow-x: auto; padding: 1rem; background: color-mix(in srgb, CanvasText 8%, Canvas); border-radius: .5rem; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install Vaultwarden on Kubernetes with retained storage, optional HTTPS routing, and a tested migration path.">
+  <title>Vaultwarden Helm Chart</title>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
 </head>
-<body><main>
-<h1>Vaultwarden Helm Chart</h1>
-<p>Run the upstream Vaultwarden image on Kubernetes with a retained data volume, non-root execution, and optional HTTPS routing.</p>
-<h2>Install with Helm</h2>
-<pre><code>helm repo add vaultwarden-chart __REPOSITORY_URL__/
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="frame header-inner">
+      <a class="brand" href="./">Vaultwarden Helm</a>
+      <nav aria-label="Documentation">
+        <a href="#install">Install</a>
+        <a href="#examples">Examples</a>
+        <a href="#migration">Migration</a>
+        <a href="https://github.com/pen-pal/vault-warden-helm-chart">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="frame">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Vaultwarden on Kubernetes</h1>
+      <p class="summary">Run the upstream password manager with a retained data volume, private access by default, and your choice of HTTPS ingress.</p>
+      <div class="actions">
+        <a class="primary" href="#install">Install with Helm</a>
+        <a href="https://github.com/pen-pal/vault-warden-helm-chart#configuration-reference">Configuration reference</a>
+      </div>
+      <dl class="versions">
+        <div><dt>Chart</dt><dd>__CHART_VERSION__</dd></div>
+        <div><dt>Vaultwarden</dt><dd>__APP_VERSION__</dd></div>
+        <div><dt>Kubernetes</dt><dd>1.30+</dd></div>
+      </dl>
+    </section>
+    <section id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install and verify</h2>
+      <p>Use a Kubernetes namespace with a default StorageClass, or point the chart at an existing writable PVC with <code>persistence.existingClaim</code>.</p>
+      <div class="snippet">
+        <button type="button" data-copy="install-command" hidden>Copy</button>
+        <pre id="install-command"><code>helm repo add vaultwarden-chart __REPOSITORY_URL__/
 helm repo update vaultwarden-chart
 helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden \
-  --namespace vaultwarden --create-namespace --wait</code></pre>
-<p>Use port-forwarding for bootstrap or configure an HTTPS origin before exposing the vault remotely.</p>
-<ul>
-<li><a href="values.yaml">Default values</a></li>
-<li><a href="examples/ingress.values.yaml">Ingress example</a></li>
-<li><a href="examples/gateway.values.yaml">Gateway API example</a></li>
-<li><a href="examples/external-postgresql.values.yaml">External PostgreSQL example</a></li>
-<li><a href="index.yaml">Helm repository index</a></li>
-</ul>
-<p><a href="https://github.com/pen-pal/vault-warden-helm-chart">Source, migration guide, and release notes</a></p>
-</main></body>
+  --version __CHART_VERSION__ \
+  --namespace vaultwarden --create-namespace --wait --timeout 5m</code></pre>
+      </div>
+      <div class="snippet">
+        <button type="button" data-copy="verify-command" hidden>Copy</button>
+        <pre id="verify-command"><code>helm test vaultwarden --namespace vaultwarden
+kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
+      </div>
+      <p>Open <a href="http://localhost:8080">localhost:8080</a> while the port forward runs. Public registration is disabled by default. The README explains how to create the first account and configure HTTPS before giving remote clients access. <a href="https://github.com/pen-pal/vault-warden-helm-chart#install-and-verify">First-account instructions</a></p>
+    </section>
+    <section id="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Choose a values file</h2>
+      <p>Download an example, replace the placeholders for your cluster, and pass it to Helm with <code>-f</code>.</p>
+      <ul class="examples">
+        <li><a href="examples/ingress.values.yaml">HTTPS Ingress</a><span>Use an existing IngressClass and TLS Secret.</span></li>
+        <li><a href="examples/gateway.values.yaml">Gateway API</a><span>Attach to an existing HTTPS listener.</span></li>
+        <li><a href="examples/external-postgresql.values.yaml">PostgreSQL and SMTP</a><span>Use external services with Secret-backed credentials.</span></li>
+        <li><a href="examples/restricted-network.values.yaml">NetworkPolicy</a><span>Allow traffic from your proxy and Helm test Pods.</span></li>
+        <li><a href="examples/platform-uid.values.yaml">Platform-assigned UID</a><span>Use the Pod identity assigned by your cluster.</span></li>
+        <li><a href="values.yaml">All values</a><span>Review the chart defaults and configuration keys.</span></li>
+      </ul>
+    </section>
+    <section id="migration" aria-labelledby="migration-title">
+      <h2 id="migration-title">Move an existing vault</h2>
+      <p>The migration guide describes reusing an existing PVC, preserving credentials, testing a restore, and rolling back. SQLite cutover and independent restore were tested with synthetic data from Guerzon 0.46.4 and Gissilabs 1.4.2.</p>
+      <a href="https://github.com/pen-pal/vault-warden-helm-chart/blob/main/MIGRATING.md">Migration and recovery guide</a>
+    </section>
+  </main>
+  <footer class="frame footer">
+    <a href="index.yaml">Helm index</a>
+    <a href="vaultwarden-__CHART_VERSION__.tgz">Chart archive</a>
+    <a href="https://github.com/pen-pal/vault-warden-helm-chart/releases">Release notes</a>
+    <a href="https://github.com/pen-pal/vault-warden-helm-chart/issues">Support</a>
+    <p>Independent community chart for Vaultwarden.</p>
+  </footer>
+  <span class="visually-hidden" id="copy-status" role="status"></span>
+</body>
 </html>

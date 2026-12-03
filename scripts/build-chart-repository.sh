@@ -26,19 +26,25 @@ while IFS= read -r tag; do
   version=${tag#chart-v}
   mkdir "$scratch/$tag"
   git archive "$tag" | tar -x -C "$scratch/$tag"
-  chart_version=$(helm show chart "$scratch/$tag" | sed -n 's/^version: //p')
+  metadata=$(helm show chart "$scratch/$tag")
+  chart_version=$(sed -n 's/^version: //p' <<< "$metadata")
+  app_version=$(sed -n 's/^appVersion: //p' <<< "$metadata" | tr -d '"')
   if [[ "$chart_version" != "$version" ]]; then
     echo "$tag: Chart.yaml version is $chart_version" >&2
     exit 1
   fi
   helm lint --strict "$scratch/$tag"
   helm package "$scratch/$tag" --destination "$output"
+  latest_chart="$scratch/$tag"
 done <<< "$tags"
 
 helm repo index "$output" --url "$repository_url"
-sed "s|__REPOSITORY_URL__|$repository_url|g" site/index.html > "$output/index.html"
-cp values.yaml "$output/values.yaml"
-cp -R examples "$output/examples"
+sed -e "s|__REPOSITORY_URL__|$repository_url|g" \
+    -e "s|__CHART_VERSION__|$chart_version|g" \
+    -e "s|__APP_VERSION__|$app_version|g" site/index.html > "$output/index.html"
+cp site/site.css site/site.js "$output/"
+cp "$latest_chart/values.yaml" "$output/values.yaml"
+cp -R "$latest_chart/examples" "$output/examples"
 if [[ -f artifacthub-repo.yml ]]; then
   cp artifacthub-repo.yml "$output/artifacthub-repo.yml"
 fi
