@@ -1,0 +1,16 @@
+apiVersion: v2
+name: vaultwarden
+description: Vaultwarden password manager for Kubernetes with durable storage and optional HTTPS routing
+type: application
+version: 0.1.0
+appVersion: "1.37.5"
+kubeVersion: ">=1.30.0-0"
+home: https://pen-pal.github.io/vault-warden-helm-chart/
+sources:
+  - https://github.com/pen-pal/vault-warden-helm-chart
+  - https://github.com/dani-garcia/vaultwarden
+keywords:
+  - vaultwarden
+  - bitwarden
+  - password-manager
+  - self-hosted

@@ -1,0 +1,10 @@
+# For clusters such as OpenShift where policy assigns the Pod UID and group.
+# Confirm the storage driver makes /data writable by the assigned identity.
+podSecurityContext:
+  runAsUser: null
+  runAsGroup: null
+  fsGroup: null
+  fsGroupChangePolicy: null
+# This policy may also reject the smoke test Pod's fixed UID.
+tests:
+  enabled: false

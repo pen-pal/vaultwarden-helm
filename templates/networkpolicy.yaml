@@ -1,0 +1,11 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $spec := deepCopy .Values.networkPolicy.spec }}
+{{- if not $spec.policyTypes }}{{- fail "networkPolicy.spec.policyTypes is required when enabled" }}{{- end }}
+{{- $_ := set $spec "podSelector" (dict "matchLabels" (include "vaultwarden.selectorLabels" . | fromYaml)) }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "vaultwarden.fullname" . }}
+  labels: {{- include "vaultwarden.labels" . | nindent 4 }}
+spec: {{- toYaml $spec | nindent 2 }}
+{{- end }}

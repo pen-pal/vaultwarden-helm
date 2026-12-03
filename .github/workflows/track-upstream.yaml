@@ -1,0 +1,35 @@
+name: Track Vaultwarden releases
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for a new stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(sed -n 's/^appVersion: "\([^"]*\)"/\1/p' Chart.yaml)
+          tag=$(gh api repos/dani-garcia/vaultwarden/releases/latest --jq .tag_name)
+          if [[ -z "$current" || ! "${tag#v}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Could not determine a stable Vaultwarden version" >&2
+            exit 1
+          fi
+          if [[ "$(printf '%s\n' "$current" "${tag#v}" | sort -V | tail -n 1)" == "$current" ]]; then
+            exit 0
+          fi
+          title="Update Vaultwarden to ${tag#v}"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json title --jq '.[].title')
+          if ! grep -Fxq "$title" <<< "$existing"; then
+            gh issue create --title "$title" --body "Review https://github.com/dani-garcia/vaultwarden/releases/tag/$tag. Verify a fresh cluster install, upgrade with persisted data, backup and restore before tagging the next Helm release."
+          fi

@@ -1,0 +1,7 @@
+.git/
+.github/
+tests/
+.DS_Store
+*.tgz
+scripts/
+site/

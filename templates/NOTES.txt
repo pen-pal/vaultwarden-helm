@@ -1,0 +1,13 @@
+Vaultwarden {{ .Chart.AppVersion }} is configured for {{ .Values.vaultwarden.domain }}.
+
+{{- if not (or .Values.ingress.enabled .Values.httpRoute.enabled) }}
+
+Access the local web vault with:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "vaultwarden.fullname" . }} 8080:{{ .Values.service.port }}
+{{- end }}
+
+{{- if not .Values.vaultwarden.signupsAllowed }}
+
+Public signups are disabled. See README.md for first-account setup.
+{{- end }}

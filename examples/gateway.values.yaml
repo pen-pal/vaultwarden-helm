@@ -1,0 +1,9 @@
+# An existing HTTPS Gateway listener must allow routes from this namespace.
+vaultwarden:
+  domain: https://vault.example.com
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: public
+      namespace: gateway-system
+      sectionName: https

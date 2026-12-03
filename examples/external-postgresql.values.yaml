@@ -1,0 +1,17 @@
+# Pair this with one HTTPS exposure example. Supply the Secrets and PVC in
+# the release namespace first. The database and SMTP servers are external.
+database:
+  type: postgresql
+  existingSecret: vaultwarden-database
+  key: DATABASE_URL
+persistence:
+  existingClaim: vaultwarden-data
+vaultwarden:
+  adminToken:
+    existingSecret: vaultwarden-admin
+smtp:
+  enabled: true
+  host: smtp.example.com
+  from: vault@example.com
+  security: starttls
+  existingSecret: vaultwarden-smtp

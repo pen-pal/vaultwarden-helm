@@ -1,0 +1,10 @@
+# Replace the origin, IngressClass and TLS Secret for your cluster.
+vaultwarden:
+  domain: https://vault.example.com
+ingress:
+  enabled: true
+  className: public
+  tls:
+    secretName: vaultwarden-tls
+  # annotations:
+  #   cert-manager.io/cluster-issuer: example-issuer

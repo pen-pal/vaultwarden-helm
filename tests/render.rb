@@ -1,0 +1,96 @@
+require "open3"
+require "yaml"
+
+CHART = File.expand_path("..", __dir__)
+
+def render(version, *args, error: nil)
+  yaml, stderr, status = Open3.capture3("helm", "template", "vaultwarden", CHART, "--kube-version", version, *args)
+  if error
+    raise "Expected #{error}, received #{stderr}" if status.success? || !stderr.include?(error)
+    return []
+  end
+  raise stderr unless status.success?
+  YAML.load_stream(yaml)
+end
+
+def assert(condition, explanation)
+  raise explanation unless condition
+end
+
+def verify_pod(resources)
+  deployment = resources.find { |doc| doc["kind"] == "Deployment" }.fetch("spec")
+  pod = deployment.dig("template", "spec")
+  container = pod.fetch("containers").first
+  port = container.dig("ports", 0, "containerPort")
+  env = container.fetch("env").to_h { |entry| [entry.fetch("name"), entry] }
+  service = resources.find { |doc| doc["kind"] == "Service" }
+  selector = deployment.dig("selector", "matchLabels")
+  assert(deployment.dig("strategy", "type") == "Recreate", "Vaultwarden must use Recreate")
+  assert(service.dig("spec", "selector") == selector, "Service selector differs from Deployment")
+  assert(selector.all? { |key, value| deployment.dig("template", "metadata", "labels", key) == value }, "Pod does not match selector")
+  assert(port.to_s == env.dig("ROCKET_PORT", "value"), "Rocket and container ports differ")
+  assert(pod["automountServiceAccountToken"] == false, "Unexpected service-account token")
+  assert(container.dig("securityContext", "readOnlyRootFilesystem") == true, "Root filesystem is writable")
+  env
+end
+
+%w[1.35.11 1.36.7 1.37.3].each do |version|
+  documents = []
+  default = render(version)
+  env = verify_pod(default)
+  claim = default.find { |doc| doc["kind"] == "PersistentVolumeClaim" }
+  assert(claim.dig("metadata", "annotations", "helm.sh/resource-policy") == "keep", "PVC retention lost")
+  assert(!claim.fetch("spec").key?("storageClassName"), "Default must use the cluster StorageClass")
+  assert(env.dig("SIGNUPS_ALLOWED", "value") == "false", "Signups enabled by default")
+  assert(env.dig("DATABASE_URL", "value") == "sqlite:///data/db.sqlite3", "Wrong SQLite path")
+  assert(!env.key?("ADMIN_TOKEN"), "Unexpected admin authentication")
+  documents.concat(default)
+
+  Dir.glob(File.join(CHART, "examples", "*.values.yaml")).each do |file|
+    examples = render(version, "-f", file)
+    env = verify_pod(examples)
+    if file.include?("postgresql")
+      %w[DATABASE_URL ADMIN_TOKEN SMTP_USERNAME SMTP_PASSWORD].each do |name|
+        assert(env.dig(name, "valueFrom", "secretKeyRef", "name"), "#{name} must come from a Secret")
+      end
+      assert(examples.none? { |doc| doc["kind"] == "PersistentVolumeClaim" }, "Existing claim was replaced")
+    end
+    documents.concat(examples)
+  end
+
+  ephemeral = render(version, "--set", "persistence.enabled=false,replicaCount=0,serviceAccount.create=false")
+  assert(ephemeral.none? { |doc| %w[PersistentVolumeClaim ServiceAccount Pod].include?(doc["kind"]) }, "Disabled features created resources")
+  documents.concat(ephemeral)
+  static = render(version, "--set-string", "persistence.storageClass=")
+  assert(static.find { |doc| doc["kind"] == "PersistentVolumeClaim" }.dig("spec", "storageClassName") == "", "Explicit no-storage-class setting lost")
+  documents.concat(static)
+  documents.concat(render(version, "--set", "database.type=mysql,database.existingSecret=db,service.type=NodePort,service.nodePort=31080"))
+  document = render(version, "--set", "service.targetPort=9090,vaultwarden.bindAddress=::", "--set-json", "livenessProbe=null")
+  deployment = document.find { |doc| doc["kind"] == "Deployment" }
+  assert(!deployment.dig("spec", "template", "spec", "containers", 0).key?("livenessProbe"), "Null probe remained enabled")
+  assert(verify_pod(document).dig("ROCKET_ADDRESS", "value") == "::", "IPv6 bind address was lost")
+  documents.concat(document)
+
+  {
+    "replicaCount=2" => "replicaCount",
+    "database.type=postgresql" => "database.existingSecret is required",
+    "persistence.enabled=false,persistence.existingClaim=old" => "persistence.existingClaim requires",
+    "ingress.enabled=true" => "must be an HTTPS origin",
+    "httpRoute.enabled=true,vaultwarden.domain=https://vault.example.com" => "httpRoute.parentRefs is required",
+    "networkPolicy.enabled=true" => "policyTypes is required",
+    "smtp.enabled=true" => "smtp.host is required",
+    "env.ROCKET_PORT=80" => "overlaps a chart-managed variable",
+    "service.nodePort=31080" => "nodePort requires"
+  }.each { |values, error| render(version, "--set", values, error: error) }
+
+  puts "#{version}: example renders, durability and security defaults, and nine rejection cases passed"
+  next unless ARGV.include?("--schemas")
+
+  input = documents.compact.map { |doc| YAML.dump(doc) }.uniq.join
+  output, status = Open3.capture2e(
+    "kubeconform", "-strict", "-summary", "-kubernetes-version", version,
+    "-skip", "HTTPRoute", stdin_data: input
+  )
+  puts output
+  abort "Schema validation failed on #{version}" unless status.success?
+end

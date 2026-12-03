@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A community Vaultwarden Helm chart with durable storage, verified recovery and optional HTTPS routing.">
+<title>Vaultwarden Helm Chart</title>
+<style>
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.6; }
+body { margin: 0 auto; max-width: 54rem; padding: 3rem 1.25rem; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
+pre { overflow-x: auto; padding: 1rem; background: color-mix(in srgb, CanvasText 8%, Canvas); border-radius: .5rem; }
+</style>
+</head>
+<body><main>
+<h1>Vaultwarden Helm Chart</h1>
+<p>Run the upstream Vaultwarden image on Kubernetes with a retained data volume, non-root execution, and optional HTTPS routing.</p>
+<h2>Install with Helm</h2>
+<pre><code>helm repo add vaultwarden-chart __REPOSITORY_URL__/
+helm repo update vaultwarden-chart
+helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden \
+  --namespace vaultwarden --create-namespace --wait</code></pre>
+<p>Use port-forwarding for bootstrap or configure an HTTPS origin before exposing the vault remotely.</p>
+<ul>
+<li><a href="values.yaml">Default values</a></li>
+<li><a href="examples/ingress.values.yaml">Ingress example</a></li>
+<li><a href="examples/gateway.values.yaml">Gateway API example</a></li>
+<li><a href="examples/external-postgresql.values.yaml">External PostgreSQL example</a></li>
+<li><a href="index.yaml">Helm repository index</a></li>
+</ul>
+<p><a href="https://github.com/pen-pal/vault-warden-helm-chart">Source, migration guide, and release notes</a></p>
+</main></body>
+</html>
