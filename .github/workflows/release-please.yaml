@@ -1,0 +1,117 @@
+# Release automation.
+#
+# On every push to main, Release Please keeps one release pull request up to
+# date: it computes the next chart version from the Conventional Commit titles
+# merged since the last release, writes the CHANGELOG section and bumps
+# Chart.yaml (see release-please-config.json).
+#
+# Merging that pull request is the whole release:
+#   1. Release Please tags the merge commit chart-v<VERSION> and creates a
+#      draft GitHub release whose notes are the new CHANGELOG section.
+#   2. publish-pages signs the chart, attaches the .tgz and .prov files,
+#      publishes the release, and deploys the Helm repository to Pages.
+#   3. The signed chart is pushed to GHCR as an OCI artifact and signed with
+#      keyless cosign.
+#
+# Tags and releases created with GITHUB_TOKEN do not trigger other workflows,
+# so the publishing workflow is called directly from here (workflow_call).
+#
+# Release PRs are opened as a GitHub App when one is configured
+# (vars.RELEASE_APP_CLIENT_ID and secrets.RELEASE_APP_PRIVATE_KEY), so CI runs
+# on them like any other PR. With GITHUB_TOKEN the release PR gets no CI.
+name: release-please
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: app-token
+        if: vars.RELEASE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      - id: rp
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    uses: ./.github/workflows/publish-pages.yaml # zizmor: ignore[self-repository]
+    secrets:
+      HELM_SIGNING_KEY: ${{ secrets.HELM_SIGNING_KEY }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+
+  oci:
+    name: Publish to GHCR (OCI)
+    needs: [release-please, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write # push the OCI chart to ghcr.io
+      id-token: write # keyless cosign signature (Sigstore, GitHub OIDC identity)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Helm
+        run: scripts/install-tools.sh helm
+      - name: Download and verify the signed chart
+        run: |
+          gh release download "$TAG" --dir dist --pattern '*.tgz' --pattern '*.tgz.prov'
+          gpg --dearmor --output "$RUNNER_TEMP/keyring.gpg" helm-signing-key.asc
+          helm verify --keyring "$RUNNER_TEMP/keyring.gpg" dist/*.tgz
+      - name: Push to GHCR
+        id: push
+        run: |
+          helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+          out=$(helm push dist/*.tgz "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/charts" 2>&1)
+          echo "$out"
+          digest=$(sed -n 's/^Digest: //p' <<< "$out")
+          [ -n "$digest" ] || { echo "No digest in helm push output" >&2; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      # Verify: cosign verify ghcr.io/<owner>/charts/vaultwarden-helm:<version> \
+      #   --certificate-identity-regexp 'https://github.com/<owner>/vaultwarden-helm/.github/workflows/.*' \
+      #   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+      - name: Sign with cosign
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+          cosign sign --yes "ghcr.io/${GITHUB_REPOSITORY_OWNER}/charts/vaultwarden-helm@${DIGEST}"
+          {
+            echo "### Chart published to GHCR"
+            echo '```sh'
+            echo "helm install vaultwarden oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/charts/vaultwarden-helm --version ${TAG#chart-v}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,19 +1,27 @@
+# Build the Helm repository and documentation site, then deploy them to Pages.
+#
+# Release Please calls this workflow after it tags a release, so the new chart
+# version is signed and attached to its draft GitHub release here. Pushes that
+# only change the site or repository metadata redeploy the existing, already
+# verified release assets without signing anything.
 name: Publish Helm repository
 
 on:
   push:
     branches: [main]
     paths:
-      - Chart.yaml
-      # Published from the current commit, not the release tag.
+      # Published from the current commit, not from a release tag.
       - artifacthub-repo.yml
       - helm-signing-key.asc
       - scripts/**
       - site/**
+  workflow_call:
+    secrets:
+      HELM_SIGNING_KEY:
+        required: true
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: github-pages
@@ -23,39 +31,27 @@ jobs:
   build:
     if: github.ref_name == github.event.repository.default_branch
     permissions:
-      contents: write
+      contents: write # upload signed chart assets to the GitHub release
       pages: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
         id: pages
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: '3.3'
       - name: Install Helm
-        env:
-          HELM_VERSION: v4.3.2
+        run: scripts/install-tools.sh helm
+      - name: Test the chart
         run: |
-          tools_dir="$RUNNER_TEMP/chart-tools"
-          mkdir -p "$tools_dir"
-          curl --fail --silent --show-error --location "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" |
-            tar -xz --directory "$tools_dir" --strip-components=1 linux-amd64/helm
-          echo "$tools_dir" >> "$GITHUB_PATH"
-      - name: Tag the chart version
-        run: |
-          version=$(helm show chart . | sed -n 's/^version: //p')
-          tag="chart-v$version"
-          if ! git show-ref --verify --quiet "refs/tags/$tag"; then
-            ruby -ryaml -e 'YAML.safe_load_file("Chart.yaml").fetch("annotations").fetch("artifacthub.io/signKey")'
-            helm lint --strict .
-            ruby tests/render.rb
-            git tag "$tag"
-            git push origin "refs/tags/$tag"
-          fi
+          ruby -ryaml -e 'YAML.safe_load_file("Chart.yaml").fetch("annotations").fetch("artifacthub.io/signKey")'
+          helm lint --strict .
+          ruby tests/render.rb
       - name: Sign, verify, and build chart repository
         env:
           REPOSITORY_URL: ${{ steps.pages.outputs.base_url }}

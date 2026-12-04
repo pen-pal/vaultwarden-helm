@@ -1,9 +1,29 @@
 # Release and update process
 
-1. Review the [upstream release notes](https://github.com/dani-garcia/vaultwarden/releases) for application updates. The scheduled workflow opens a tracking issue for a new stable release.
-2. Bump `version` in `Chart.yaml` and update its Artifact Hub changelog. For an application update, also update `appVersion` and run the [migration drill](MIGRATING.md) with persisted data from the prior release.
-3. Merge the change to `main`. GitHub Actions validates the chart, creates the `chart-v<VERSION>` tag, signs and verifies the archive, creates the GitHub release with the `.tgz` and `.tgz.prov` files, and deploys the Helm index and documentation to Pages. Future deploys reuse the verified release assets. Keep published versions and tags immutable.
+Releases are automated with [Release Please](https://github.com/googleapis/release-please) and [Conventional Commits](https://www.conventionalcommits.org/).
 
-The existing `vaultwarden-chart` registration automatically picks up versions from the Pages Helm index. Artifact Hub reads the signed chart’s fingerprint and key URL from `Chart.yaml` and detects the `.prov` file next to the archive. [Artifact Hub Helm annotations](https://artifacthub.io/docs/topics/annotations/helm/)
+1. Merge pull requests to `main` with Conventional Commit titles. `fix:` and `docs:` bump the patch version, `feat:` bumps the minor version, and `!` or `BREAKING CHANGE:` bumps the minor version while the chart is below `1.0.0`. `ci:`, `chore:`, `test:` and `refactor:` do not release.
+2. Release Please keeps one release pull request open. It bumps `version` in `Chart.yaml` and adds the next section to `CHANGELOG.md`. Before merging it, update the `artifacthub.io/changes` annotation in `Chart.yaml` on the release branch so Artifact Hub shows the same changes.
+3. Merge the release pull request. GitHub Actions then:
+   - tags the merge commit `chart-v<VERSION>` and creates a draft GitHub release from the changelog;
+   - lints and tests the chart, signs it with the `HELM_SIGNING_KEY` Actions secret, verifies the signature, attaches the `.tgz` and `.tgz.prov` files and publishes the release;
+   - deploys the Helm repository index and documentation site to GitHub Pages;
+   - pushes the signed chart to `oci://ghcr.io/pen-pal/charts/vaultwarden-helm` and signs it with keyless cosign.
 
-The signing workflow uses the repository’s `HELM_SIGNING_KEY` Actions secret. The public key is tracked in `helm-signing-key.asc` and published on the Helm repository. Consumers can use Helm’s `--verify` flag starting with version `0.2.5`. [Verification instructions](README.md#verify-chart-provenance)
+Later deploys reuse the verified release assets. Keep published versions and tags immutable.
+
+## Vaultwarden updates
+
+The scheduled `Track Vaultwarden releases` workflow opens an issue for each new stable upstream release. Review the [upstream release notes](https://github.com/dani-garcia/vaultwarden/releases), update `appVersion` in `Chart.yaml` in a `feat:` or `fix:` pull request, and run the [migration drill](MIGRATING.md) with persisted data from the prior release before merging.
+
+## Repository settings
+
+- `HELM_SIGNING_KEY` (secret): the armored private key for fingerprint `66BED9DF572E76706486A8A5DAD434CE34F00733`. The public key is tracked in `helm-signing-key.asc` and published on the Helm repository.
+- `RELEASE_APP_CLIENT_ID` (variable) and `RELEASE_APP_PRIVATE_KEY` (secret), optional: a GitHub App that opens release pull requests. Pull requests opened with the default `GITHUB_TOKEN` do not trigger CI, so without the App the release pull request has no status checks.
+- After the first OCI publish, set the `vaultwarden-helm` GHCR package visibility to public.
+
+## Pinned CI dependencies
+
+Actions are pinned to commit SHAs and container images to digests. Dependabot proposes action updates. To re-pin by hand after editing a workflow, run `scripts/pin-ci.sh`. Helm and kubeconform versions and their SHA-256 checksums live in `scripts/install-tools.sh`.
+
+The existing `vaultwarden-chart` Artifact Hub registration picks up versions from the Pages Helm index. Artifact Hub reads the signing key fingerprint and URL from `Chart.yaml` and detects the `.prov` file next to each archive. [Artifact Hub Helm annotations](https://artifacthub.io/docs/topics/annotations/helm/)
