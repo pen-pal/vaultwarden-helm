@@ -12,6 +12,6 @@ Vaultwarden application vulnerabilities belong with the [upstream project](https
 
 ## Verify what you install
 
-- Every chart archive carries Helm provenance signed with key `08B0CAB9961210DA9B754EDC67FE978A5B23B07D`. [Verification steps](README.md#verify-a-release)
+- Every chart archive carries Helm provenance signed with fingerprint `BB3DACD8392CCF518243C1D00418024E75ABC2FC`. [Verification steps](README.md#verify-a-release)
 - Charts pushed to `ghcr.io/pen-pal/charts/vaultwarden-helm` are signed with keyless cosign from this repository's release workflow.
 - CI scans every change for leaked secrets (gitleaks), unsafe workflows (zizmor) and chart misconfiguration (Trivy). Actions are pinned to commit SHAs and scanner images to digests.

@@ -80,7 +80,7 @@ kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
   --namespace vaultwarden --create-namespace --wait --timeout 5m</code></pre>
       </div>
       <h3>Verify the release</h3>
-      <p>Every chart archive carries Helm provenance signed with key <code class="fingerprint">08B0CAB9961210DA9B754EDC67FE978A5B23B07D</code>, and OCI artifacts are signed with keyless cosign. <a href="https://github.com/pen-pal/vaultwarden-helm#verify-a-release">Verification steps</a></p>
+      <p>Every chart archive carries Helm provenance signed with key <code class="fingerprint">BB3DACD8392CCF518243C1D00418024E75ABC2FC</code>, and OCI artifacts are signed with keyless cosign. <a href="https://github.com/pen-pal/vaultwarden-helm#verify-a-release">Verification steps</a></p>
       <div class="snippet">
         <button type="button" data-copy="verify-release-command" hidden>Copy</button>
         <pre id="verify-release-command"><code>curl -fsSLo helm-signing-key.asc __REPOSITORY_URL__/helm-signing-key.asc
@@ -135,7 +135,7 @@ kubectl -n vaultwarden create secret generic vaultwarden-smtp \
     <section id="operate" aria-labelledby="operate-title">
       <h2 id="operate-title">Upgrade, uninstall and migrate</h2>
       <h3>Upgrade</h3>
-      <p>Back up the database and <code>/data</code>, read the <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CHANGELOG.md">changelog</a> and the <a href="https://github.com/pen-pal/vaultwarden-helm#upgrading">upgrade notes</a>, then run <code>helm upgrade</code> with your values file and an explicit <code>--version</code>. The Deployment uses <code>Recreate</code>, so expect a short interruption.</p>
+      <p>Back up the database and <code>/data</code>, read the <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CHANGELOG.md">changelog</a> and the <a href="https://github.com/pen-pal/vaultwarden-helm#-upgrading">upgrade notes</a>, then run <code>helm upgrade</code> with your values file and an explicit <code>--version</code>. The Deployment uses <code>Recreate</code>, so expect a short interruption.</p>
       <h3>Uninstall</h3>
       <div class="snippet">
         <button type="button" data-copy="uninstall-command" hidden>Copy</button>

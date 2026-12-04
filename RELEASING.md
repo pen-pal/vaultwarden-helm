@@ -18,7 +18,7 @@ The scheduled `Track Vaultwarden releases` workflow opens an issue for each new 
 
 ## Repository settings
 
-- `HELM_SIGNING_KEY` (secret): the armored private key for fingerprint `08B0CAB9961210DA9B754EDC67FE978A5B23B07D`. The public key is tracked in `helm-signing-key.asc` and published on the Helm repository.
+- `HELM_SIGNING_KEY` (secret): the armored private key for fingerprint `BB3DACD8392CCF518243C1D00418024E75ABC2FC`. Its public key is tracked in `helm-signing-key.asc` and published on the Helm repository. When the key is rotated, keep the retired public key in that file and never remove a retired public key while releases it signed are published: the publish workflow verifies every release against this file.
 - `RELEASE_APP_CLIENT_ID` (variable) and `RELEASE_APP_PRIVATE_KEY` (secret), optional: a GitHub App that opens release pull requests. Pull requests opened with the default `GITHUB_TOKEN` do not trigger CI, so without the App the release pull request has no status checks.
 - After the first OCI publish, set the `vaultwarden-helm` GHCR package visibility to public.
 
