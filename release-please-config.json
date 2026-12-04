@@ -6,6 +6,7 @@
       "component": "chart",
       "include-component-in-tag": true,
       "initial-version": "1.0.0",
+      "extra-files": ["README.md"],
       "draft": true,
       "force-tag-creation": true,
       "changelog-sections": [

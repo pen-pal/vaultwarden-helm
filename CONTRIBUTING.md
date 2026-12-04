@@ -15,7 +15,7 @@ By participating you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
 2. Make the change and run the checks below.
 3. Open a pull request with a [Conventional Commit](https://www.conventionalcommits.org/) title, such as `fix(helm): quote the ingress host` or `docs: explain SMTP ports`. The title becomes the changelog entry and decides the next version (see [RELEASING.md](RELEASING.md)). Do not edit `version` in `Chart.yaml` or `CHANGELOG.md`; the release pull request does that.
 
-Keep sample configurations in `examples/` and describe their prerequisites in `site/examples.json`. The website renders the published examples directly from those files. Describe every value in `values.schema.json` so Artifact Hub and the website share one reference.
+Keep sample configurations in `examples/` and describe their prerequisites in `site/examples.json`. The website renders the published examples directly from those files. Describe every value in `values.schema.json`; the README parameters tables, the website and Artifact Hub are generated from it. After changing `values.yaml` or the schema, run `ruby scripts/render-docs.rb --readme` (the pre-commit hook does this for you), or CI fails.
 
 ## Validate a change
 

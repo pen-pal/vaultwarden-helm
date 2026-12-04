@@ -27,7 +27,7 @@
       "properties": {
         "domain": {"description": "Client-facing origin, including the scheme. Use the exact public HTTPS origin when enabling an Ingress or HTTPRoute.", "type": "string", "pattern": "^https?://(\\[[A-Fa-f0-9:.]+\\]|[A-Za-z0-9][A-Za-z0-9.-]*)(:[0-9]{1,5})?/?$"},
         "bindAddress": {"description": "Address Rocket listens on inside the Pod. Choose :: for an IPv6-only Pod network.", "type": "string", "minLength": 1},
-        "signupsAllowed": {"description": "Allow public account registration. Leave disabled after bootstrapping the first user unless public signups are intentional.", "type": "boolean"},
+        "signupsAllowed": {"description": "Allow public account registration. WARNING: anyone who can reach the service can create an account. Enable only while bootstrapping the first user.", "type": "boolean"},
         "invitationsAllowed": {"description": "Allow organization administrators to invite users when public registration is disabled.", "type": "boolean"},
         "webVaultEnabled": {"description": "Serve Vaultwarden’s browser UI. Leave enabled for browser-based access.", "type": "boolean"},
         "adminToken": {
@@ -35,7 +35,7 @@
           "additionalProperties": false,
           "required": ["key"],
           "properties": {
-            "existingSecret": {"description": "Name of an existing Secret containing the admin token. Store an Argon2 PHC hash. Leave empty to disable the chart-managed token.", "type": "string"},
+            "existingSecret": {"description": "Name of an existing Secret holding the admin token as an Argon2 PHC hash (generate one with vaultwarden hash). Leave empty to disable the admin UI.", "type": "string"},
             "key": {"description": "Key containing the admin token in the existing Secret.", "$ref": "#/definitions/key"}
           }
         }
@@ -47,7 +47,7 @@
       "required": ["type", "key"],
       "properties": {
         "type": {"description": "Database backend. SQLite stores the database under /data. PostgreSQL and MySQL/MariaDB require an external service and a Secret-backed URL.", "enum": ["sqlite", "postgresql", "mysql"]},
-        "existingSecret": {"description": "Name of the existing Secret containing the PostgreSQL or MySQL/MariaDB connection URL.", "type": "string"},
+        "existingSecret": {"description": "Name of the existing Secret holding the PostgreSQL or MySQL/MariaDB connection URL, such as postgresql://user:password@host:5432/vaultwarden.", "type": "string"},
         "key": {"description": "Key holding the connection URL in the database Secret.", "$ref": "#/definitions/key"}
       }
     },
@@ -58,7 +58,7 @@
         "enabled": {"description": "Send outgoing email through an SMTP relay. Provide the host and sender address when enabled.", "type": "boolean"},
         "host": {"description": "Hostname of the SMTP relay. Required when SMTP is enabled.", "type": "string"},
         "from": {"description": "Sender email address accepted by the relay. Required when SMTP is enabled.", "type": "string"},
-        "security": {"description": "SMTP transport security mode supported by Vaultwarden. The default mode is starttls.", "enum": ["starttls", "force_tls", "off"]},
+        "security": {"description": "SMTP transport security mode supported by Vaultwarden. The default mode is starttls. WARNING: off sends credentials and mail unencrypted.", "enum": ["starttls", "force_tls", "off"]},
         "port": {"description": "Explicit SMTP port. Null lets Vaultwarden select its default for the configured security mode.", "anyOf": [{"type": "null"}, {"$ref": "#/definitions/port"}]},
         "existingSecret": {"description": "Optional existing Secret containing SMTP credentials. Leave empty for a relay that does not require authentication.", "type": "string"},
         "usernameKey": {"description": "Key containing the username in the SMTP credentials Secret.", "$ref": "#/definitions/key"},
@@ -82,7 +82,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled": {"description": "Keep /data on a PVC. Disabling persistence uses temporary storage that disappears when the Pod is replaced.", "type": "boolean"},
+        "enabled": {"description": "Keep /data on a PVC. WARNING: when disabled, /data is an emptyDir and every vault, attachment and signing key is lost when the Pod is replaced.", "type": "boolean"},
         "existingClaim": {"description": "Name of an existing PVC in the release namespace. The chart mounts this claim without managing its lifecycle.", "type": "string"},
         "storageClass": {"description": "StorageClass for a new claim. Null selects the cluster default. An empty string explicitly requests no StorageClass.", "type": ["string", "null"]},
         "accessModes": {

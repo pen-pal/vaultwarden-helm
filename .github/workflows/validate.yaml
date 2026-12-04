@@ -38,3 +38,8 @@ jobs:
           docs_dir="$RUNNER_TEMP/chart-docs"
           mkdir -p "$docs_dir"
           ruby scripts/render-docs.rb site . "$docs_dir" https://pen-pal.github.io/vaultwarden-helm vaultwarden-helm preview preview
+      - name: Check the README parameters are current
+        run: |
+          ruby scripts/render-docs.rb --readme
+          git diff --exit-code README.md ||
+            { echo "::error file=README.md::Parameters are out of date. Run: ruby scripts/render-docs.rb --readme"; exit 1; }

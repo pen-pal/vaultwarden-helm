@@ -57,6 +57,14 @@ repos:
         files: ^(Chart\.yaml|values(\.schema\.json|\.yaml)|templates/.*|examples/.*)$
         pass_filenames: false
 
+      # Regenerate the README parameters tables from values.yaml and the schema.
+      - id: readme-values
+        name: README parameters
+        entry: ruby scripts/render-docs.rb --readme
+        language: system
+        files: ^(values\.yaml|values\.schema\.json|README\.md|scripts/render-docs\.rb)$
+        pass_filenames: false
+
   # GitHub Actions security: unpinned actions, credential persistence, injection, permissions
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
