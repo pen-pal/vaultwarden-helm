@@ -33,13 +33,24 @@
       <div class="actions">
         <a class="primary" href="#install">Install with Helm</a>
         <a class="secondary" href="https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md">Move an existing vault</a>
-        <a href="https://github.com/pen-pal/vaultwarden-helm#deployment-architecture">Architecture</a>
+        <a href="https://github.com/pen-pal/vaultwarden-helm">Source on GitHub</a>
       </div>
       <dl class="versions">
         <div><dt>Chart</dt><dd>__CHART_VERSION__</dd></div>
         <div><dt>Vaultwarden</dt><dd>__APP_VERSION__</dd></div>
         <div><dt>Kubernetes</dt><dd>1.30+</dd></div>
       </dl>
+    </section>
+    <section id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Why this chart</h2>
+      <ul class="features">
+        <li><strong>Secure defaults.</strong> Non-root, read-only root filesystem, no capabilities, no service-account token, and public signups off. Meets the <code>restricted</code> Pod Security Standard.</li>
+        <li><strong>Data you keep.</strong> SQLite on a PVC retained across <code>helm uninstall</code>, with a <code>Recreate</code> rollout so only one Pod writes to it.</li>
+        <li><strong>Credentials stay in Secrets.</strong> External PostgreSQL or MySQL, SMTP and the admin token are read from existing Kubernetes Secrets.</li>
+        <li><strong>HTTPS your way.</strong> Standard Ingress or Gateway API HTTPRoute, plus an optional NetworkPolicy.</li>
+        <li><strong>Validated values.</strong> A JSON schema rejects typos and unsafe combinations before anything reaches the cluster.</li>
+        <li><strong>Verifiable releases.</strong> Signed Helm provenance and cosign-signed OCI artifacts from pinned, scanned CI.</li>
+      </ul>
     </section>
     <section id="install" aria-labelledby="install-title">
       <h2 id="install-title">Install and verify</h2>
@@ -57,8 +68,25 @@ helm upgrade --install vaultwarden vaultwarden-chart/__CHART_NAME__ \
         <pre id="verify-command"><code>helm test vaultwarden --namespace vaultwarden
 kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
       </div>
-      <p>Open <a href="http://localhost:8080">localhost:8080</a> while the port forward runs. Public registration is disabled by default. The README explains how to create the first account and configure HTTPS before giving remote clients access. <a href="https://github.com/pen-pal/vaultwarden-helm#install-and-verify">First-account instructions</a></p>
-      <p>Releases starting with 0.2.5 include signed Helm provenance. <a href="https://github.com/pen-pal/vaultwarden-helm#verify-chart-provenance">Verify the chart archive</a></p>
+      <p>Open <a href="http://localhost:8080">localhost:8080</a> while the port forward runs. Public registration is disabled by default. Read how to <a href="https://github.com/pen-pal/vaultwarden-helm#create-the-first-account">create the first account</a> and set your public HTTPS origin before giving remote clients access.</p>
+      <h3>Install from GHCR</h3>
+      <p>Releases after 0.2.5 are also published as OCI artifacts, so no repository needs to be added.</p>
+      <div class="snippet">
+        <button type="button" data-copy="oci-command" hidden>Copy</button>
+        <pre id="oci-command"><code>helm upgrade --install vaultwarden oci://ghcr.io/pen-pal/charts/__CHART_NAME__ \
+  --version __CHART_VERSION__ \
+  --namespace vaultwarden --create-namespace --wait --timeout 5m</code></pre>
+      </div>
+      <h3>Verify the release</h3>
+      <p>Chart archives from 0.2.5 onward carry Helm provenance signed with key <code class="fingerprint">66BED9DF572E76706486A8A5DAD434CE34F00733</code>, and OCI artifacts are signed with keyless cosign. <a href="https://github.com/pen-pal/vaultwarden-helm#verify-a-release">Verification steps</a></p>
+      <div class="snippet">
+        <button type="button" data-copy="verify-release-command" hidden>Copy</button>
+        <pre id="verify-release-command"><code>curl -fsSLo helm-signing-key.asc __REPOSITORY_URL__/helm-signing-key.asc
+gpg --show-keys --fingerprint helm-signing-key.asc
+gpg --dearmor --output vaultwarden-helm.gpg helm-signing-key.asc
+helm pull vaultwarden-chart/__CHART_NAME__ --version __CHART_VERSION__ \
+  --verify --keyring ./vaultwarden-helm.gpg</code></pre>
+      </div>
     </section>
     <section id="examples" aria-labelledby="examples-title">
       <h2 id="examples-title">Values examples</h2>
@@ -80,18 +108,30 @@ helm upgrade --install vaultwarden vaultwarden-chart/__CHART_NAME__ \
       <p>The migration guide describes reusing an existing PVC, preserving credentials, testing a restore, and rolling back. SQLite cutover and independent restore were tested with synthetic data from Guerzon 0.46.4 and Gissilabs 1.4.2.</p>
       <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md">Migration and recovery guide</a>
     </section>
+    <section id="community" aria-labelledby="community-title">
+      <h2 id="community-title">Community</h2>
+      <p>vaultwarden-helm is MIT-licensed and developed in the open. Issues, examples and pull requests are welcome.</p>
+      <ul class="links">
+        <li><a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CONTRIBUTING.md">Contributing guide</a></li>
+        <li><a href="https://github.com/pen-pal/vaultwarden-helm/issues/new/choose">Report a bug or request a feature</a></li>
+        <li><a href="https://github.com/pen-pal/vaultwarden-helm/security/advisories/new">Report a vulnerability privately</a></li>
+        <li><a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CODE_OF_CONDUCT.md">Code of conduct</a></li>
+      </ul>
+    </section>
   </main>
   <footer class="frame footer">
     <a href="values.html">Values reference</a>
     <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md">Configuration guide</a>
     <a href="index.yaml">Helm index</a>
     <a href="__CHART_NAME__-__CHART_VERSION__.tgz">Chart archive</a>
-    <a href="https://github.com/pen-pal/vaultwarden-helm/releases">Release notes</a>
+    <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CHANGELOG.md">Changelog</a>
     <a href="https://github.com/pen-pal/vaultwarden-helm/issues">Support</a>
+    <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/LICENSE">MIT license</a>
     <a href="https://artifacthub.io/packages/search?repo=vaultwarden-chart">
       <img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/vaultwarden-chart" alt="Artifact Hub">
     </a>
-    <p>Independent community chart for Vaultwarden.</p>
+    <p>Independent community chart for Vaultwarden. Not affiliated with Vaultwarden or Bitwarden, Inc.</p>
   </footer>
   <span class="visually-hidden" id="copy-status" role="status"></span>
 </body>

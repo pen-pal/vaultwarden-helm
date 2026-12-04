@@ -77,3 +77,9 @@ thead th { background: var(--paper); }
 .skip-link { position: absolute; left: 1rem; top: -5rem; padding: .5rem; background: var(--surface); z-index: 1; }
 .skip-link:focus { top: .5rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h3 { margin-block: 1.75rem .5rem; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.features li { padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--outline); border-radius: .55rem; color: var(--muted); }
+.features strong { display: block; color: var(--text); }
+.fingerprint { overflow-wrap: anywhere; }
+.links { padding-left: 1.2rem; }
