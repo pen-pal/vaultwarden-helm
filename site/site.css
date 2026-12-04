@@ -83,3 +83,5 @@ h3 { margin-block: 1.75rem .5rem; }
 .features strong { display: block; color: var(--text); }
 .fingerprint { overflow-wrap: anywhere; }
 .links { padding-left: 1.2rem; }
+.callout { padding: .8rem 1rem; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 .45rem .45rem 0; }
+section > .table-scroll { margin-block: 1rem; }

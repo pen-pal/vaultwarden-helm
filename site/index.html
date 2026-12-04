@@ -20,8 +20,9 @@
       <nav aria-label="Documentation">
         <a href="#install">Install</a>
         <a href="#examples">Examples</a>
+        <a href="#secrets">Secrets</a>
         <a href="values.html">Values</a>
-        <a href="#migration">Migration</a>
+        <a href="#operate">Upgrade</a>
         <a href="https://github.com/pen-pal/vaultwarden-helm">GitHub</a>
       </nav>
     </div>
@@ -54,7 +55,8 @@
     </section>
     <section id="install" aria-labelledby="install-title">
       <h2 id="install-title">Install and verify</h2>
-      <p>Use a Kubernetes namespace with a default StorageClass, or point the chart at an existing writable PVC with <code>persistence.existingClaim</code>.</p>
+      <p>You need Kubernetes 1.30+, Helm 3.8+ or 4, and a default StorageClass. To reuse a writable PVC instead, set <code>persistence.existingClaim</code>.</p>
+      <p class="callout"><strong>Default install:</strong> one Pod with SQLite on a 5Gi PVC that is <em>kept</em> when you uninstall, a private ClusterIP Service reached by port forwarding, and public signups disabled.</p>
       <div class="snippet">
         <button type="button" data-copy="install-command" hidden>Copy</button>
         <pre id="install-command"><code>helm repo add vaultwarden-chart __REPOSITORY_URL__/ --force-update
@@ -103,10 +105,45 @@ helm upgrade --install vaultwarden vaultwarden-chart/__CHART_NAME__ \
       <p>Combine one routing example with your database or storage overrides using multiple <code>-f</code> flags. Helm applies later files over earlier ones. <a href="values.html">Browse all keys and defaults</a>.</p>
       <div class="examples">__EXAMPLES__</div>
     </section>
-    <section id="migration" aria-labelledby="migration-title">
-      <h2 id="migration-title">Move an existing vault</h2>
-      <p>The migration guide describes reusing an existing PVC, preserving credentials, testing a restore, and rolling back. SQLite cutover and independent restore were tested with synthetic data from Guerzon 0.46.4 and Gissilabs 1.4.2.</p>
-      <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md">Migration and recovery guide</a>
+    <section id="secrets" aria-labelledby="secrets-title">
+      <h2 id="secrets-title">Existing Secrets</h2>
+      <p>The chart never creates Secrets. It reads these keys from Secrets you create in the release namespace; each key name can be changed with the matching <code>*Key</code> value.</p>
+      <div class="table-scroll" role="region" aria-label="Secret keys" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Purpose</th><th scope="col">Values</th><th scope="col">Required keys</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">External database</th><td><code>database.type</code>, <code>database.existingSecret</code></td><td><code>DATABASE_URL</code></td></tr>
+            <tr><th scope="row">Admin UI</th><td><code>vaultwarden.adminToken.existingSecret</code></td><td><code>ADMIN_TOKEN</code>, an Argon2 PHC hash</td></tr>
+            <tr><th scope="row">SMTP authentication</th><td><code>smtp.enabled</code>, <code>smtp.existingSecret</code></td><td><code>SMTP_USERNAME</code>, <code>SMTP_PASSWORD</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="snippet">
+        <button type="button" data-copy="secrets-command" hidden>Copy</button>
+        <pre id="secrets-command"><code>kubectl -n vaultwarden create secret generic vaultwarden-database \
+  --from-literal=DATABASE_URL='postgresql://vaultwarden:PASSWORD@db.example.com:5432/vaultwarden?sslmode=require'
+
+# Generate the hash with: docker run --rm -it vaultwarden/server /vaultwarden hash
+kubectl -n vaultwarden create secret generic vaultwarden-admin \
+  --from-literal=ADMIN_TOKEN='$argon2id$v=19$m=65540,t=3,p=4$...'
+
+kubectl -n vaultwarden create secret generic vaultwarden-smtp \
+  --from-literal=SMTP_USERNAME='vaultwarden@example.com' --from-literal=SMTP_PASSWORD='PASSWORD'</code></pre>
+      </div>
+      <p>Keep the single quotes, because the hash and URLs contain <code>$</code> and <code>?</code>. Restart the Pod after changing a Secret.</p>
+    </section>
+    <section id="operate" aria-labelledby="operate-title">
+      <h2 id="operate-title">Upgrade, uninstall and migrate</h2>
+      <h3>Upgrade</h3>
+      <p>Back up the database and <code>/data</code>, read the <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CHANGELOG.md">changelog</a> and the <a href="https://github.com/pen-pal/vaultwarden-helm#upgrading">upgrade notes</a>, then run <code>helm upgrade</code> with your values file and an explicit <code>--version</code>. The Deployment uses <code>Recreate</code>, so expect a short interruption.</p>
+      <h3>Uninstall</h3>
+      <div class="snippet">
+        <button type="button" data-copy="uninstall-command" hidden>Copy</button>
+        <pre id="uninstall-command"><code>helm uninstall vaultwarden --namespace vaultwarden</code></pre>
+      </div>
+      <p>The data PVC is kept. Reinstall on it with <code>persistence.existingClaim</code>, or back it up and delete it with <code>kubectl -n vaultwarden delete pvc vaultwarden</code>.</p>
+      <h3 id="migration">Move an existing vault</h3>
+      <p>The <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md">migration guide</a> covers reusing an existing PVC, preserving credentials, testing a restore and rolling back. SQLite cutover and independent restore were tested with synthetic data from Guerzon 0.46.4 and Gissilabs 1.4.2.</p>
     </section>
     <section id="community" aria-labelledby="community-title">
       <h2 id="community-title">Community</h2>
