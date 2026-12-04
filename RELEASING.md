@@ -14,7 +14,7 @@ Later deploys reuse the verified release assets. Keep published versions and tag
 
 ## Vaultwarden updates
 
-The scheduled `Track Vaultwarden releases` workflow opens an issue for each new stable upstream release. Review the [upstream release notes](https://github.com/dani-garcia/vaultwarden/releases), update `appVersion` in `Chart.yaml` in a `feat:` or `fix:` pull request, and run the [migration drill](MIGRATING.md) with persisted data from the prior release before merging.
+The scheduled `Track Vaultwarden releases` workflow opens an issue for each new stable upstream release. Review the [upstream release notes](https://github.com/dani-garcia/vaultwarden/releases), update `appVersion` and the matching `artifacthub.io/images` entry in `Chart.yaml` (the render test checks they agree) in a `feat:` or `fix:` pull request, and run the [migration drill](MIGRATING.md) with persisted data from the prior release before merging.
 
 ## Repository settings
 

@@ -27,11 +27,18 @@ annotations:
   artifacthub.io/signKey: |
     fingerprint: 08B0CAB9961210DA9B754EDC67FE978A5B23B07D
     url: https://pen-pal.github.io/vaultwarden-helm/helm-signing-key.asc
+  artifacthub.io/images: |
+    - name: vaultwarden
+      image: docker.io/vaultwarden/server:1.37.5
+    - name: helm-test
+      image: docker.io/busybox:1.37.0
   artifacthub.io/changes: |
     - kind: added
       description: README parameters reference generated from the values schema, with warnings on risky settings.
     - kind: added
       description: Documented Secret keys, uninstall behavior and per-version upgrade notes.
+    - kind: added
+      description: Container images listed for Artifact Hub security scanning.
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues
