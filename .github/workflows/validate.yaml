@@ -8,34 +8,31 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: '3.3'
       - name: Install validation tools
-        env:
-          HELM_VERSION: v4.3.2
-          KUBECONFORM_VERSION: v0.8.0
+        run: scripts/install-tools.sh helm kubeconform
+      - name: Lint the chart and examples
         run: |
-          tools_dir="$RUNNER_TEMP/vaultwarden-chart-tools"
-          mkdir -p "$tools_dir"
-          curl --fail --silent --show-error --location "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" |
-            tar -xz --directory "$tools_dir" --strip-components=1 linux-amd64/helm
-          curl --fail --silent --show-error --location "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" |
-            tar -xz --directory "$tools_dir" kubeconform
-          echo "$tools_dir" >> "$GITHUB_PATH"
-      - name: Lint and validate examples
-        run: |
-          helm lint --strict .
+          scripts/ci-summary.sh "helm lint (defaults)" helm lint --strict .
           for values in examples/*.values.yaml; do
-            helm lint --strict . -f "$values"
+            scripts/ci-summary.sh "helm lint ($values)" helm lint --strict . -f "$values"
           done
-          ruby tests/render.rb --schemas
+      - name: Render and schema tests
+        run: scripts/ci-summary.sh "Render and schema tests" ruby tests/render.rb --schemas
       - name: Render the documentation
         run: |
           docs_dir="$RUNNER_TEMP/chart-docs"
