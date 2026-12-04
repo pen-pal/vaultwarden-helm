@@ -1,0 +1,3 @@
+# Upstream publishes the official Vaultwarden image on Docker Hub. Users can
+# point image.repository at a mirror in their own trusted registry.
+KSV-0125

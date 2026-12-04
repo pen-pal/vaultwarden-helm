@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # Single-quoted scripts expand inside the Pod.
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then

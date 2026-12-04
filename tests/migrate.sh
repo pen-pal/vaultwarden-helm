@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2054 # Commas separate Helm --set values, not array items.
 set -euo pipefail
 
 if [[ $# -ne 3 || ( $2 != guerzon && $2 != gissilabs ) ]]; then
