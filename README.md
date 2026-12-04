@@ -108,7 +108,7 @@ gpg --dearmor --output vaultwarden-helm.gpg helm-signing-key.asc
 helm pull vaultwarden-chart/vaultwarden-helm --version 1.0.0 --verify --keyring ./vaultwarden-helm.gpg
 ```
 
-OCI artifacts are signed with keyless cosign by the release workflow:
+OCI artifacts are signed with keyless cosign by the release workflow. Verify with cosign v3 or later; v2 cannot read the signature format and reports `no signatures found`:
 
 ```sh
 cosign verify ghcr.io/pen-pal/charts/vaultwarden-helm:1.0.0 \
