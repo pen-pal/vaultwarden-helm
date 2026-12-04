@@ -9,14 +9,14 @@ Save overrides in a team-managed `vaultwarden.values.yaml`. Keep credentials in 
 ```sh
 helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --force-update
 helm repo update vaultwarden-chart
-helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.1
+helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.2
 ```
 
 Render your overrides before applying them.
 
 ```sh
 helm template vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.1 --namespace vaultwarden -f vaultwarden.values.yaml
+  --version 0.2.2 --namespace vaultwarden -f vaultwarden.values.yaml
 ```
 
 ## Set up HTTPS
