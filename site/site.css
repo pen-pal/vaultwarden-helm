@@ -34,7 +34,8 @@ a { color: var(--accent); text-underline-offset: .22em; }
 .header { border-width: 0 0 1px; background: var(--surface); }
 .header-inner, nav, .actions, .footer { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
 .header-inner { padding-block: 1rem; justify-content: space-between; }
-.brand { color: var(--text); text-decoration: none; font-weight: 750; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font-weight: 750; }
+.brand img { border-radius: .35rem; }
 .intro { padding-block: clamp(2.5rem, 8vw, 4.5rem) 1.5rem; }
 h1, h2 { letter-spacing: -.025em; line-height: 1.13; }
 h1 { font-size: clamp(2.4rem, 7vw, 4rem); margin: 0 0 1rem; }
@@ -42,6 +43,8 @@ h2 { font-size: clamp(1.65rem, 4vw, 2rem); margin-block: 0 .75rem; }
 .summary { color: var(--muted); font-size: 1.15rem; max-width: 37rem; }
 .primary { background: var(--accent); color: var(--on-accent); padding: .55rem 1rem; border-radius: .4rem; text-decoration: none; font-weight: 700; }
 .primary:focus-visible { outline-color: var(--accent); }
+.secondary { border: 1px solid var(--outline); padding: .5rem .95rem; border-radius: .4rem; text-decoration: none; font-weight: 700; }
+.secondary:hover { border-color: var(--accent); }
 .versions { display: flex; flex-wrap: wrap; gap: .8rem 2rem; margin: 1.8rem 0 0; }
 .versions dt { color: var(--muted); }
 .versions dd { margin: 0; font-weight: 700; }

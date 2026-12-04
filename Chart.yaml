@@ -2,10 +2,11 @@ apiVersion: v2
 name: vaultwarden-helm
 description: Vaultwarden password manager for Kubernetes with durable storage and optional HTTPS routing
 type: application
-version: 0.2.2
+version: 0.2.3
 appVersion: "1.37.5"
 kubeVersion: ">=1.30.0-0"
 home: https://pen-pal.github.io/vaultwarden-helm/
+icon: https://pen-pal.github.io/vaultwarden-helm/chart-icon.png
 sources:
   - https://github.com/pen-pal/vaultwarden-helm
   - https://github.com/dani-garcia/vaultwarden
@@ -20,7 +21,7 @@ annotations:
   artifacthub.io/license: MIT
   artifacthub.io/changes: |
     - kind: changed
-      description: Updated the README and repository metadata for the new Artifact Hub listing.
+      description: Added an original chart icon, a deployment diagram, and a prominent migration link.
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues

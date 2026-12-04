@@ -44,7 +44,7 @@ sed -e "s|__REPOSITORY_URL__|$repository_url|g" \
     -e "s|__CHART_NAME__|$chart_name|g" \
     -e "s|__CHART_VERSION__|$chart_version|g" \
     -e "s|__APP_VERSION__|$app_version|g" site/index.html > "$output/index.html"
-cp site/site.css site/site.js "$output/"
+cp site/site.css site/site.js site/chart-icon.png "$output/"
 cp "$latest_chart/values.yaml" "$output/values.yaml"
 cp -R "$latest_chart/examples" "$output/examples"
 if [[ -f artifacthub-repo.yml ]]; then
