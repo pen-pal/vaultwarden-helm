@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - Chart.yaml
+      # Published from the current commit, not the release tag.
+      - artifacthub-repo.yml
+      - helm-signing-key.asc
+      - scripts/**
+      - site/**
   workflow_dispatch:
 
 permissions:
