@@ -1,0 +1,12 @@
+# Private access through kubectl port-forward. Use a default StorageClass.
+vaultwarden:
+  domain: http://localhost:8080
+  signupsAllowed: false
+
+database:
+  type: sqlite
+
+persistence:
+  enabled: true
+  size: 5Gi
+  retain: true

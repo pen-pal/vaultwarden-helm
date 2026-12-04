@@ -1,0 +1,5 @@
+# The PVC must already exist in this Helm release's namespace.
+# For a migration, stop the old Vaultwarden workload before attaching its PVC.
+persistence:
+  enabled: true
+  existingClaim: vaultwarden-data

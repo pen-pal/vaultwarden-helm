@@ -40,10 +40,7 @@ while IFS= read -r tag; do
 done <<< "$tags"
 
 helm repo index "$output" --url "$repository_url"
-sed -e "s|__REPOSITORY_URL__|$repository_url|g" \
-    -e "s|__CHART_NAME__|$chart_name|g" \
-    -e "s|__CHART_VERSION__|$chart_version|g" \
-    -e "s|__APP_VERSION__|$app_version|g" site/index.html > "$output/index.html"
+ruby scripts/render-docs.rb site "$latest_chart" "$output" "$repository_url" "$chart_name" "$chart_version" "$app_version"
 cp site/site.css site/site.js site/chart-icon.png "$output/"
 cp "$latest_chart/values.yaml" "$output/values.yaml"
 cp -R "$latest_chart/examples" "$output/examples"

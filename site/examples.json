@@ -1,0 +1,51 @@
+[
+  {
+    "file": "local-sqlite.values.yaml",
+    "title": "Private SQLite installation",
+    "description": "Start one Vaultwarden Pod and store SQLite and vault files on a retained claim. Access it with kubectl port-forward.",
+    "prerequisites": "A default StorageClass that provisions writable volumes.",
+    "changes": "Set persistence.size for your vault and attachments. Keep this release private while creating the first account."
+  },
+  {
+    "file": "ingress.values.yaml",
+    "title": "Public HTTPS with Ingress",
+    "description": "Route a public HTTPS hostname to the chart’s ClusterIP Service.",
+    "prerequisites": "An installed Ingress controller, an IngressClass, DNS for the vault hostname, and a TLS Secret in the release namespace.",
+    "changes": "Replace vault.example.com, public, and vaultwarden-tls with your origin, IngressClass, and Secret name."
+  },
+  {
+    "file": "gateway.values.yaml",
+    "title": "Public HTTPS with Gateway API",
+    "description": "Attach Vaultwarden to an existing HTTPS Gateway without creating a second entry point.",
+    "prerequisites": "Gateway API CRDs, a compatible controller, and an HTTPS listener that allows routes from the release namespace.",
+    "changes": "Replace vault.example.com and adjust the parentRef name, namespace, and sectionName to match your listener."
+  },
+  {
+    "file": "existing-pvc.values.yaml",
+    "title": "Attach an existing data claim",
+    "description": "Mount an existing PVC at /data. Use this when reinstalling with a retained claim or moving a vault.",
+    "prerequisites": "A bound PVC in the release namespace that the Vaultwarden Pod can write to. Stop any previous Vaultwarden workload using the claim.",
+    "changes": "Replace vaultwarden-data with the claim name. Read the migration guide before switching an existing vault."
+  },
+  {
+    "file": "external-postgresql.values.yaml",
+    "title": "External PostgreSQL with SMTP and admin access",
+    "description": "Use a Secret-backed database URL and SMTP credentials while keeping vault files on a separate existing PVC.",
+    "prerequisites": "PostgreSQL, an SMTP relay, the data PVC, and the database, SMTP, and admin Secrets in the release namespace.",
+    "changes": "Replace the claim, Secret names, relay hostname, and sender. The default keys are DATABASE_URL, SMTP_USERNAME, SMTP_PASSWORD, and ADMIN_TOKEN. Remove the smtp or adminToken block if you do not need it."
+  },
+  {
+    "file": "restricted-network.values.yaml",
+    "title": "Restrict ingress to Vaultwarden",
+    "description": "Allow incoming traffic from the proxy namespace and the Helm test Pod. Leave outbound traffic unrestricted.",
+    "prerequisites": "A CNI that enforces NetworkPolicy and the namespace of the ingress controller or Gateway.",
+    "changes": "Replace gateway-system with the namespace where your proxy Pods run. Confirm your ingress controller can reach Vaultwarden after applying the policy."
+  },
+  {
+    "file": "platform-uid.values.yaml",
+    "title": "Use a platform-assigned UID",
+    "description": "Remove fixed UID and group values for clusters that assign a Pod identity at admission.",
+    "prerequisites": "A platform admission policy that assigns an appropriate identity and storage that is writable by that identity.",
+    "changes": "Enable the Helm test only if your admission policy permits its fixed test Pod identity."
+  }
+]

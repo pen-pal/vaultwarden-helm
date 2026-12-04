@@ -4,11 +4,11 @@
 
 Deploy the upstream Vaultwarden password manager on Kubernetes. The chart starts one non-root replica with SQLite on a retained PVC, a private ClusterIP Service, and public registration disabled.
 
-**Chart:** `0.2.3` · **Vaultwarden:** `1.37.5` · **Kubernetes:** `1.30+` · **License:** MIT
+**Chart:** `0.2.4` · **Vaultwarden:** `1.37.5` · **Kubernetes:** `1.30+` · **License:** MIT
 
 **[Install](#install-and-verify)** · **[Move an existing vault](https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md)** · [Architecture](#deployment-architecture)
 
-[Helm repository](https://pen-pal.github.io/vaultwarden-helm/) · [Artifact Hub package](https://artifacthub.io/packages/helm/vaultwarden-chart/vaultwarden-helm) · [Default values](https://pen-pal.github.io/vaultwarden-helm/values.yaml) · [GitHub releases](https://github.com/pen-pal/vaultwarden-helm/releases) · [Configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md)
+[Helm repository](https://pen-pal.github.io/vaultwarden-helm/) · [Artifact Hub package](https://artifacthub.io/packages/helm/vaultwarden-chart/vaultwarden-helm) · [Values reference](https://pen-pal.github.io/vaultwarden-helm/values.html) · [GitHub releases](https://github.com/pen-pal/vaultwarden-helm/releases) · [Configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md)
 
 ## Install and verify
 
@@ -21,7 +21,7 @@ helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --fo
 helm repo update vaultwarden-chart
 
 helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.3 \
+  --version 0.2.4 \
   --namespace vaultwarden --create-namespace --wait --timeout 5m
 
 helm test vaultwarden --namespace vaultwarden
@@ -50,24 +50,52 @@ flowchart TD
 
 This path applies when you enable HTTPS routing. The default install uses port forwarding for local access. SQLite stores its database on the PVC by default. With an external database, the PVC still stores attachments, Sends, and signing keys.
 
-## Choose a deployment
+## Values examples
 
-| Use case | Values file or setting | Prerequisite |
+The files below are small overrides for the chart defaults. Copy the values you need into `vaultwarden.values.yaml` and commit that file with your deployment configuration. Put database and SMTP credentials and admin tokens in Kubernetes Secrets.
+
+| Example | What it does | What must exist first |
 | --- | --- | --- |
-| Local or single-node Kubernetes | Default values and port forwarding | Default StorageClass |
-| Existing storage | `persistence.existingClaim` | Writable PVC in the release namespace |
-| Public HTTPS via Ingress | [Ingress values](https://pen-pal.github.io/vaultwarden-helm/examples/ingress.values.yaml) | IngressClass and TLS Secret, or TLS termination upstream |
-| Public HTTPS via Gateway API | [HTTPRoute values](https://pen-pal.github.io/vaultwarden-helm/examples/gateway.values.yaml) | HTTPS listener that accepts routes from the release namespace |
-| PostgreSQL and SMTP | [External services values](https://pen-pal.github.io/vaultwarden-helm/examples/external-postgresql.values.yaml) | Running services and existing Secrets |
-| Restrict network access | [NetworkPolicy values](https://pen-pal.github.io/vaultwarden-helm/examples/restricted-network.values.yaml) | CNI that enforces policy, with selectors adjusted for your proxy |
-| Cluster-assigned UID | [Platform UID values](https://pen-pal.github.io/vaultwarden-helm/examples/platform-uid.values.yaml) | Admission policy and writable storage for the assigned identity |
+| [Private SQLite](https://pen-pal.github.io/vaultwarden-helm/examples/local-sqlite.values.yaml) | Run one Pod and keep its data on a retained claim. Use port forwarding for access. | Default StorageClass |
+| [HTTPS via Ingress](https://pen-pal.github.io/vaultwarden-helm/examples/ingress.values.yaml) | Route a public hostname to the chart Service. | Ingress controller, IngressClass, DNS, and TLS Secret or upstream TLS termination |
+| [HTTPS via Gateway API](https://pen-pal.github.io/vaultwarden-helm/examples/gateway.values.yaml) | Attach the chart Service to an existing HTTPS Gateway. | Gateway API CRDs, a controller, and a listener that accepts routes from the release namespace |
+| [Existing data claim](https://pen-pal.github.io/vaultwarden-helm/examples/existing-pvc.values.yaml) | Reattach a writable PVC for a reinstall or migration. | Bound PVC in the release namespace |
+| [PostgreSQL, SMTP, and admin](https://pen-pal.github.io/vaultwarden-helm/examples/external-postgresql.values.yaml) | Use a Secret-backed database URL, authenticated mail, and an admin token. | External services, a data PVC, and the named Secrets |
+| [NetworkPolicy](https://pen-pal.github.io/vaultwarden-helm/examples/restricted-network.values.yaml) | Allow ingress from your proxy and Helm test Pods. | CNI that enforces policy and the proxy namespace |
+| [Platform-assigned UID](https://pen-pal.github.io/vaultwarden-helm/examples/platform-uid.values.yaml) | Let an admission policy allocate the Pod's identity. | Platform-assigned identity and writable PVC permissions |
 
-Download the relevant values files, replace placeholders, and combine them with multiple `-f` arguments. For example, preview an external PostgreSQL deployment with a Gateway:
+### Example with SQLite and HTTPS Ingress
+
+Save as `vaultwarden.values.yaml`. Use your real HTTPS origin, installed IngressClass, and TLS Secret in the release namespace.
+
+```yaml
+vaultwarden:
+  domain: https://vault.example.com
+  signupsAllowed: false
+persistence:
+  size: 5Gi
+  retain: true
+ingress:
+  enabled: true
+  className: public
+  tls:
+    secretName: vaultwarden-tls
+```
+
+With the Helm repository already added, preview and install the configuration.
 
 ```sh
-helm template vaultwarden vaultwarden-chart/vaultwarden-helm --version 0.2.3 \
-  --namespace vaultwarden -f external-postgresql.values.yaml -f gateway.values.yaml
+helm template vaultwarden vaultwarden-chart/vaultwarden-helm \
+  --version 0.2.4 --namespace vaultwarden -f vaultwarden.values.yaml
+
+helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden-helm \
+  --version 0.2.4 --namespace vaultwarden --create-namespace \
+  -f vaultwarden.values.yaml --wait --timeout 5m
+
+helm test vaultwarden --namespace vaultwarden
 ```
+
+To use PostgreSQL, layer the external services file with one HTTPS example using multiple `-f` arguments. Later files override earlier ones. Adjust the names and settings before applying, and ensure all referenced PVCs and Secrets exist. [Interactive examples and full values reference](https://pen-pal.github.io/vaultwarden-helm/#examples)
 
 ## Configuration reference
 
@@ -84,7 +112,7 @@ helm template vaultwarden vaultwarden-chart/vaultwarden-helm --version 0.2.3 \
 | `smtp.enabled` | `false` | Set the relay details and reference a Secret for authenticated SMTP. |
 | `image.tag` | Chart app version | Pin an upstream release when migrating or testing an upgrade. |
 
-Run `helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.3` for the full values reference. Use `env` for non-sensitive settings, `extraEnv` or `envFrom` for existing Secrets, and `extraVolumes` and `extraVolumeMounts` for mounted files. Restart the Pod after updating a Secret consumed through environment variables. Settings saved in the admin UI can override Helm-provided environment values. [Upstream environment reference](https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template)
+Use the [searchable values reference](https://pen-pal.github.io/vaultwarden-helm/values.html) for keys, types, defaults, and descriptions. To retrieve the original defaults, run `helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.4`. Use `env` for non-sensitive settings, `extraEnv` or `envFrom` for existing Secrets, and `extraVolumes` and `extraVolumeMounts` for mounted files. Restart the Pod after updating a Secret consumed through environment variables. Settings saved in the admin UI can override Helm-provided environment values. [Upstream environment reference](https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template)
 
 For complete HTTPS, existing-PVC, PostgreSQL, SMTP, and Secret examples, see the [configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md).
 
@@ -102,7 +130,7 @@ If you configured the previous Helm feed URL or installed our earlier `vaultward
 helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --force-update
 helm repo update vaultwarden-chart
 helm upgrade vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.3 --namespace vaultwarden --wait --timeout 5m
+  --version 0.2.4 --namespace vaultwarden --wait --timeout 5m
 ```
 
 Use your actual release name and namespace. Add `-f vaultwarden.values.yaml` if you manage overrides in a file.
@@ -128,10 +156,10 @@ Use your actual release name and namespace. Add `-f vaultwarden.values.yaml` if 
 
 For startup failures, inspect `kubectl -n vaultwarden logs deployment/vaultwarden` before changing the release.
 
-## Validation and support
+## Validation, support, and contributing
 
 - Render and schema tests cover Kubernetes 1.35, 1.36, and 1.37.
 - Live Kubernetes 1.37 tests covered restricted Pod Security, SQLite and PostgreSQL startup, Pod replacement, and reattaching a retained PVC.
 - SQLite cutover and independent restore were tested with synthetic data from Guerzon 0.46.4 and Gissilabs 1.4.2. The tests checked database contents, a fixture attachment, the signing key, and HTTP health. Client login, sync, and provider-specific routing were outside those tests.
 
-This is an independent community chart for the upstream Vaultwarden image. Use the chart repository for packaging and Kubernetes issues, and the upstream project for Vaultwarden application issues. [Chart issues](https://github.com/pen-pal/vaultwarden-helm/issues) · [Security policy](https://github.com/pen-pal/vaultwarden-helm/blob/main/SECURITY.md) · [Release process](https://github.com/pen-pal/vaultwarden-helm/blob/main/RELEASING.md)
+This is an independent community chart for the upstream Vaultwarden image. Use the chart repository for packaging and Kubernetes issues, and the upstream project for Vaultwarden application issues. [Chart issues](https://github.com/pen-pal/vaultwarden-helm/issues) · [Security policy](https://github.com/pen-pal/vaultwarden-helm/blob/main/SECURITY.md) · [Contributing](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONTRIBUTING.md) · [Release process](https://github.com/pen-pal/vaultwarden-helm/blob/main/RELEASING.md)

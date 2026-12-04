@@ -26,6 +26,9 @@ jobs:
           fetch-depth: 0
       - uses: actions/configure-pages@v5
         id: pages
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
       - name: Install Helm
         env:
           HELM_VERSION: v4.3.2

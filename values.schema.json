@@ -4,22 +4,22 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "nameOverride": {"type": "string"},
-    "fullnameOverride": {"type": "string"},
-    "commonLabels": {"$ref": "#/definitions/strings"},
+    "nameOverride": {"description": "Override the workload base name used in resource names and selector labels. Keep the same value when upgrading.", "type": "string"},
+    "fullnameOverride": {"description": "Override the full resource name. Keep the same value when upgrading an existing release.", "type": "string"},
+    "commonLabels": {"description": "Additional labels for the resources rendered by this chart.", "$ref": "#/definitions/strings"},
     "replicaCount": {"description": "Number of Vaultwarden Pods. Keep one replica for normal operation or use zero for offline maintenance.", "type": "integer", "minimum": 0, "maximum": 1},
     "image": {
       "type": "object",
       "additionalProperties": false,
       "required": ["repository", "pullPolicy"],
       "properties": {
-        "repository": {"type": "string", "minLength": 1},
+        "repository": {"description": "Container registry and repository for Vaultwarden.", "type": "string", "minLength": 1},
         "tag": {"description": "Vaultwarden image tag. Leave empty to use the chart application version. Pin a tag when migrating an existing installation.", "type": "string"},
         "digest": {"description": "Optional SHA-256 image digest. A digest takes precedence over the image tag.", "type": "string", "pattern": "^(sha256:[a-fA-F0-9]{64})?$"},
-        "pullPolicy": {"enum": ["Always", "IfNotPresent", "Never"]}
+        "pullPolicy": {"description": "When Kubernetes should pull the Vaultwarden image.", "enum": ["Always", "IfNotPresent", "Never"]}
       }
     },
-    "imagePullSecrets": {"$ref": "#/definitions/objects"},
+    "imagePullSecrets": {"description": "Names of existing image registry Secrets in the release namespace, supplied as Kubernetes local object references.", "$ref": "#/definitions/objects"},
     "vaultwarden": {
       "type": "object",
       "additionalProperties": false,
@@ -28,8 +28,8 @@
         "domain": {"description": "Client-facing origin, including the scheme. Use the exact public HTTPS origin when enabling an Ingress or HTTPRoute.", "type": "string", "pattern": "^https?://(\\[[A-Fa-f0-9:.]+\\]|[A-Za-z0-9][A-Za-z0-9.-]*)(:[0-9]{1,5})?/?$"},
         "bindAddress": {"description": "Address Rocket listens on inside the Pod. Choose :: for an IPv6-only Pod network.", "type": "string", "minLength": 1},
         "signupsAllowed": {"description": "Allow public account registration. Leave disabled after bootstrapping the first user unless public signups are intentional.", "type": "boolean"},
-        "invitationsAllowed": {"type": "boolean"},
-        "webVaultEnabled": {"type": "boolean"},
+        "invitationsAllowed": {"description": "Allow organization administrators to invite users when public registration is disabled.", "type": "boolean"},
+        "webVaultEnabled": {"description": "Serve Vaultwarden’s browser UI. Leave enabled for browser-based access.", "type": "boolean"},
         "adminToken": {
           "type": "object",
           "additionalProperties": false,
@@ -56,13 +56,13 @@
       "additionalProperties": false,
       "properties": {
         "enabled": {"description": "Send outgoing email through an SMTP relay. Provide the host and sender address when enabled.", "type": "boolean"},
-        "host": {"type": "string"},
-        "from": {"type": "string"},
+        "host": {"description": "Hostname of the SMTP relay. Required when SMTP is enabled.", "type": "string"},
+        "from": {"description": "Sender email address accepted by the relay. Required when SMTP is enabled.", "type": "string"},
         "security": {"description": "SMTP transport security mode supported by Vaultwarden. The default mode is starttls.", "enum": ["starttls", "force_tls", "off"]},
-        "port": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/port"}]},
+        "port": {"description": "Explicit SMTP port. Null lets Vaultwarden select its default for the configured security mode.", "anyOf": [{"type": "null"}, {"$ref": "#/definitions/port"}]},
         "existingSecret": {"description": "Optional existing Secret containing SMTP credentials. Leave empty for a relay that does not require authentication.", "type": "string"},
-        "usernameKey": {"$ref": "#/definitions/key"},
-        "passwordKey": {"$ref": "#/definitions/key"}
+        "usernameKey": {"description": "Key containing the username in the SMTP credentials Secret.", "$ref": "#/definitions/key"},
+        "passwordKey": {"description": "Key containing the password in the SMTP credentials Secret.", "$ref": "#/definitions/key"}
       }
     },
     "env": {
@@ -86,6 +86,7 @@
         "existingClaim": {"description": "Name of an existing PVC in the release namespace. The chart mounts this claim without managing its lifecycle.", "type": "string"},
         "storageClass": {"description": "StorageClass for a new claim. Null selects the cluster default. An empty string explicitly requests no StorageClass.", "type": ["string", "null"]},
         "accessModes": {
+          "description": "Kubernetes access modes requested for a new data claim. Use a mode supported by the storage driver.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
@@ -93,19 +94,19 @@
         },
         "size": {"description": "Requested capacity for a chart-created PVC. Changing this value does not resize an existing claim on storage that disallows expansion.", "type": "string", "minLength": 1},
         "retain": {"description": "Keep the chart-created PVC after Helm uninstall. Backups are still required.", "type": "boolean"},
-        "annotations": {"$ref": "#/definitions/strings"}
+        "annotations": {"description": "Additional annotations on the PVC created by the chart.", "$ref": "#/definitions/strings"}
       }
     },
     "service": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "type": {"enum": ["ClusterIP", "NodePort", "LoadBalancer"]},
-        "port": {"$ref": "#/definitions/port"},
+        "type": {"description": "Service exposure type. Keep ClusterIP when an Ingress or Gateway routes traffic to the Service.", "enum": ["ClusterIP", "NodePort", "LoadBalancer"]},
+        "port": {"description": "Port exposed by the Kubernetes Service. Ingress and HTTPRoute forward to this Service port.", "$ref": "#/definitions/port"},
         "targetPort": {"description": "Unprivileged HTTP and WebSocket port on the Vaultwarden container.", "type": "integer", "minimum": 1024, "maximum": 65535},
-        "nodePort": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/port"}]},
-        "annotations": {"$ref": "#/definitions/strings"},
-        "spec": {"type": "object"}
+        "nodePort": {"description": "Fixed node port for a NodePort or LoadBalancer Service. Leave null to use Kubernetes allocation when applicable.", "anyOf": [{"type": "null"}, {"$ref": "#/definitions/port"}]},
+        "annotations": {"description": "Annotations on the Service for integrations such as managed load balancers.", "$ref": "#/definitions/strings"},
+        "spec": {"description": "Extra native Service fields such as ipFamilies or externalTrafficPolicy. The chart supplies the type, selector, and ports.", "type": "object"}
       }
     },
     "ingress": {
@@ -113,9 +114,9 @@
       "additionalProperties": false,
       "properties": {
         "enabled": {"description": "Create a standard Kubernetes Ingress. Requires an Ingress controller and a public HTTPS domain.", "type": "boolean"},
-        "className": {"type": "string"},
-        "host": {"type": "string"},
-        "annotations": {"$ref": "#/definitions/strings"},
+        "className": {"description": "Name of an installed IngressClass. Leave empty to let the cluster select its default class.", "type": "string"},
+        "host": {"description": "Optional Ingress host override. Leave empty to use the hostname from vaultwarden.domain.", "type": "string"},
+        "annotations": {"description": "Controller-specific Ingress annotations, such as a certificate issuer.", "$ref": "#/definitions/strings"},
         "tls": {"type": "object", "additionalProperties": false, "properties": {"secretName": {"description": "Name of the TLS Secret in the release namespace. Leave empty when HTTPS terminates upstream.", "type": "string"}}}
       }
     },
@@ -124,43 +125,43 @@
       "additionalProperties": false,
       "properties": {
         "enabled": {"description": "Create a Gateway API HTTPRoute for an existing HTTPS Gateway listener.", "type": "boolean"},
-        "annotations": {"$ref": "#/definitions/strings"},
-        "hostnames": {"type": "array", "items": {"type": "string"}},
+        "annotations": {"description": "Additional annotations on the Gateway API HTTPRoute.", "$ref": "#/definitions/strings"},
+        "hostnames": {"description": "Hostnames the HTTPRoute accepts. An empty list uses the hostname from vaultwarden.domain.", "type": "array", "items": {"type": "string"}},
         "parentRefs": {"description": "Gateway listener references. Include the Gateway namespace and listener sectionName when needed.", "$ref": "#/definitions/objects"}
       }
     },
     "networkPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {"enabled": {"type": "boolean"}, "spec": {"description": "NetworkPolicy rules. The chart supplies the workload selector. Include policyTypes and allow the proxy and Helm test traffic as appropriate.", "type": "object"}}
+      "properties": {"enabled": {"description": "Create a NetworkPolicy for Vaultwarden Pods. Enforcement requires a compatible CNI.", "type": "boolean"}, "spec": {"description": "NetworkPolicy rules. The chart supplies the workload selector. Include policyTypes and allow the proxy and Helm test traffic as appropriate.", "type": "object"}}
     },
     "serviceAccount": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "create": {"type": "boolean"},
-        "name": {"type": "string"},
-        "automountServiceAccountToken": {"type": "boolean"},
-        "annotations": {"$ref": "#/definitions/strings"}
+        "create": {"description": "Create a ServiceAccount for this release.", "type": "boolean"},
+        "name": {"description": "Custom ServiceAccount name. With creation disabled, references an existing account or uses the namespace default.", "type": "string"},
+        "automountServiceAccountToken": {"description": "Mount Kubernetes API credentials in the Pod. Vaultwarden does not normally need them.", "type": "boolean"},
+        "annotations": {"description": "Additional annotations on the ServiceAccount created by this chart.", "$ref": "#/definitions/strings"}
       }
     },
-    "resources": {"type": "object"},
+    "resources": {"description": "Native Kubernetes CPU and memory requests and limits for Vaultwarden.", "type": "object"},
     "podSecurityContext": {"description": "Pod identity and filesystem group. Match the effective UID/GID and volume permissions when reusing a claim.", "type": "object"},
-    "securityContext": {"type": "object"},
-    "podAnnotations": {"$ref": "#/definitions/strings"},
-    "podLabels": {"$ref": "#/definitions/strings"},
-    "nodeSelector": {"$ref": "#/definitions/strings"},
-    "tolerations": {"$ref": "#/definitions/objects"},
-    "affinity": {"type": "object"},
-    "priorityClassName": {"type": "string"},
-    "terminationGracePeriodSeconds": {"type": "integer", "minimum": 0},
-    "startupProbe": {"type": ["object", "null"]},
-    "readinessProbe": {"type": ["object", "null"]},
-    "livenessProbe": {"type": ["object", "null"]},
+    "securityContext": {"description": "Security settings applied to the Vaultwarden container, including dropped capabilities and read-only root filesystem.", "type": "object"},
+    "podAnnotations": {"description": "Extra Pod template annotations. A changed annotation can trigger a rollout.", "$ref": "#/definitions/strings"},
+    "podLabels": {"description": "Extra Pod template labels. The chart preserves its workload selector labels.", "$ref": "#/definitions/strings"},
+    "nodeSelector": {"description": "Node labels that must match for Kubernetes to schedule the Pod.", "$ref": "#/definitions/strings"},
+    "tolerations": {"description": "Native Kubernetes tolerations for node taints.", "$ref": "#/definitions/objects"},
+    "affinity": {"description": "Native node and Pod affinity or anti-affinity rules.", "type": "object"},
+    "priorityClassName": {"description": "Name of an existing PriorityClass for the Pod.", "type": "string"},
+    "terminationGracePeriodSeconds": {"description": "Seconds Kubernetes allows the Pod to stop cleanly.", "type": "integer", "minimum": 0},
+    "startupProbe": {"description": "Kubernetes startup probe. Defaults to /alive. Set null to disable it.", "type": ["object", "null"]},
+    "readinessProbe": {"description": "Kubernetes readiness probe. Defaults to /alive. Set null to disable it.", "type": ["object", "null"]},
+    "livenessProbe": {"description": "Kubernetes liveness probe. Defaults to /alive. Set null to disable it.", "type": ["object", "null"]},
     "tests": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {"enabled": {"description": "Render a Helm test that checks the Vaultwarden Service health endpoint from inside the cluster.", "type": "boolean"}, "image": {"type": "string", "minLength": 1}}
+      "properties": {"enabled": {"description": "Render a Helm test that checks the Vaultwarden Service health endpoint from inside the cluster.", "type": "boolean"}, "image": {"description": "Image for the Helm test Pod. It must provide wget on its executable search path.", "type": "string", "minLength": 1}}
     }
   },
   "definitions": {

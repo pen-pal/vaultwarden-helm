@@ -20,6 +20,7 @@
       <nav aria-label="Documentation">
         <a href="#install">Install</a>
         <a href="#examples">Examples</a>
+        <a href="values.html">Values</a>
         <a href="#migration">Migration</a>
         <a href="https://github.com/pen-pal/vaultwarden-helm">GitHub</a>
       </nav>
@@ -59,16 +60,19 @@ kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
       <p>Open <a href="http://localhost:8080">localhost:8080</a> while the port forward runs. Public registration is disabled by default. The README explains how to create the first account and configure HTTPS before giving remote clients access. <a href="https://github.com/pen-pal/vaultwarden-helm#install-and-verify">First-account instructions</a></p>
     </section>
     <section id="examples" aria-labelledby="examples-title">
-      <h2 id="examples-title">Choose a values file</h2>
-      <p>Download an example, replace the placeholders for your cluster, and pass it to Helm with <code>-f</code>.</p>
-      <ul class="examples">
-        <li><a href="examples/ingress.values.yaml">HTTPS Ingress</a><span>Use an existing IngressClass and TLS Secret.</span></li>
-        <li><a href="examples/gateway.values.yaml">Gateway API</a><span>Attach to an existing HTTPS listener.</span></li>
-        <li><a href="examples/external-postgresql.values.yaml">PostgreSQL and SMTP</a><span>Use external services with Secret-backed credentials.</span></li>
-        <li><a href="examples/restricted-network.values.yaml">NetworkPolicy</a><span>Allow traffic from your proxy and Helm test Pods.</span></li>
-        <li><a href="examples/platform-uid.values.yaml">Platform-assigned UID</a><span>Use the Pod identity assigned by your cluster.</span></li>
-        <li><a href="values.yaml">All values</a><span>Review the chart defaults and configuration keys.</span></li>
-      </ul>
+      <h2 id="examples-title">Values examples</h2>
+      <p>Start with private SQLite or choose a values file for your cluster. Copy the YAML into <code>vaultwarden.values.yaml</code>, or download the file and rename it. Replace the placeholders and preview the manifests before installing.</p>
+      <div class="snippet">
+        <button type="button" data-copy="example-command" hidden>Copy</button>
+        <pre id="example-command"><code>helm template vaultwarden vaultwarden-chart/__CHART_NAME__ \
+  --version __CHART_VERSION__ --namespace vaultwarden -f vaultwarden.values.yaml
+
+helm upgrade --install vaultwarden vaultwarden-chart/__CHART_NAME__ \
+  --version __CHART_VERSION__ --namespace vaultwarden --create-namespace \
+  -f vaultwarden.values.yaml --wait --timeout 5m</code></pre>
+      </div>
+      <p>Combine one routing example with your database or storage overrides using multiple <code>-f</code> flags. Helm applies later files over earlier ones. <a href="values.html">Browse all keys and defaults</a>.</p>
+      <div class="examples">__EXAMPLES__</div>
     </section>
     <section id="migration" aria-labelledby="migration-title">
       <h2 id="migration-title">Move an existing vault</h2>
@@ -77,7 +81,8 @@ kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
     </section>
   </main>
   <footer class="frame footer">
-    <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md">Configuration reference</a>
+    <a href="values.html">Values reference</a>
+    <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md">Configuration guide</a>
     <a href="index.yaml">Helm index</a>
     <a href="__CHART_NAME__-__CHART_VERSION__.tgz">Chart archive</a>
     <a href="https://github.com/pen-pal/vaultwarden-helm/releases">Release notes</a>

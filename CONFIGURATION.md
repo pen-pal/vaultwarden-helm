@@ -1,6 +1,6 @@
 # Configure Vaultwarden on Kubernetes
 
-Use this guide with the [published default values](https://pen-pal.github.io/vaultwarden-helm/values.yaml). On Artifact Hub, **Default values** shows the complete file, and **Values Schema** lets you search the inputs accepted by this release.
+Use this guide with the [searchable values reference](https://pen-pal.github.io/vaultwarden-helm/values.html), [live examples](https://pen-pal.github.io/vaultwarden-helm/#examples), and [published default values](https://pen-pal.github.io/vaultwarden-helm/values.yaml). On Artifact Hub, **Default values** shows the complete file, and **Values Schema** lets you search the inputs accepted by this release.
 
 ## Keep the values for your release
 
@@ -9,14 +9,14 @@ Save overrides in a team-managed `vaultwarden.values.yaml`. Keep credentials in 
 ```sh
 helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --force-update
 helm repo update vaultwarden-chart
-helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.3
+helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.4
 ```
 
-Render your overrides before applying them.
+Render your overrides before applying them. When you pass several `-f` files, Helm merges maps and applies later inputs last. Lists such as `httpRoute.parentRefs` and `envFrom` are replaced as a unit.
 
 ```sh
 helm template vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.3 --namespace vaultwarden -f vaultwarden.values.yaml
+  --version 0.2.4 --namespace vaultwarden -f vaultwarden.values.yaml
 ```
 
 ## Set up HTTPS

@@ -17,3 +17,31 @@ if (navigator.clipboard?.writeText) {
     });
   }
 }
+
+const valuesFilter = document.querySelector("#value-filter");
+
+if (valuesFilter) {
+  const input = valuesFilter.querySelector("input");
+  const summary = valuesFilter.querySelector("[role='status']");
+  const groups = [...document.querySelectorAll("[data-value-group]")].map((group) => ({
+    group,
+    rows: [...group.querySelectorAll("tbody tr")],
+  }));
+
+  valuesFilter.hidden = false;
+  input.addEventListener("input", () => {
+    const query = input.value.trim().toLowerCase();
+    let matches = 0;
+
+    for (const { group, rows } of groups) {
+      let visibleRows = 0;
+      for (const row of rows) {
+        row.hidden = !row.textContent.toLowerCase().includes(query);
+        if (!row.hidden) visibleRows += 1;
+      }
+      group.hidden = visibleRows === 0;
+      matches += visibleRows;
+    }
+    summary.textContent = query ? `${matches} matching settings` : "";
+  });
+}
