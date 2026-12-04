@@ -4,7 +4,7 @@
 
 Deploy the upstream Vaultwarden password manager on Kubernetes. The chart starts one non-root replica with SQLite on a retained PVC, a private ClusterIP Service, and public registration disabled.
 
-**Chart:** `0.2.4` · **Vaultwarden:** `1.37.5` · **Kubernetes:** `1.30+` · **License:** MIT
+**Chart:** `0.2.5` · **Vaultwarden:** `1.37.5` · **Kubernetes:** `1.30+` · **License:** MIT
 
 **[Install](#install-and-verify)** · **[Move an existing vault](https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md)** · [Architecture](#deployment-architecture)
 
@@ -21,7 +21,7 @@ helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --fo
 helm repo update vaultwarden-chart
 
 helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.4 \
+  --version 0.2.5 \
   --namespace vaultwarden --create-namespace --wait --timeout 5m
 
 helm test vaultwarden --namespace vaultwarden
@@ -29,6 +29,17 @@ kubectl --namespace vaultwarden port-forward svc/vaultwarden 8080:80
 ```
 
 Open [localhost:8080](http://localhost:8080) while the port forward runs. To create the first account, invite it from an admin UI configured with an Argon2 token, or enable `vaultwarden.signupsAllowed` temporarily while access is limited to the bootstrap user. Disable public signups afterward. For remote clients, set `vaultwarden.domain` to your public HTTPS origin before registering or connecting clients.
+
+### Verify chart provenance
+
+GitHub Actions signs chart releases starting with `0.2.5`. Download the [public signing key](https://github.com/pen-pal/vaultwarden-helm/blob/main/helm-signing-key.asc) and compare its fingerprint with `66BED9DF572E76706486A8A5DAD434CE34F00733` before using it.
+
+```sh
+curl -fsSLo helm-signing-key.asc https://pen-pal.github.io/vaultwarden-helm/helm-signing-key.asc
+gpg --show-keys --fingerprint helm-signing-key.asc
+gpg --dearmor --output vaultwarden-helm.gpg helm-signing-key.asc
+helm pull vaultwarden-chart/vaultwarden-helm --version 0.2.5 --verify --keyring ./vaultwarden-helm.gpg
+```
 
 ## Deployment architecture
 
@@ -86,10 +97,10 @@ With the Helm repository already added, preview and install the configuration.
 
 ```sh
 helm template vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.4 --namespace vaultwarden -f vaultwarden.values.yaml
+  --version 0.2.5 --namespace vaultwarden -f vaultwarden.values.yaml
 
 helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.4 --namespace vaultwarden --create-namespace \
+  --version 0.2.5 --namespace vaultwarden --create-namespace \
   -f vaultwarden.values.yaml --wait --timeout 5m
 
 helm test vaultwarden --namespace vaultwarden
@@ -112,7 +123,7 @@ To use PostgreSQL, layer the external services file with one HTTPS example using
 | `smtp.enabled` | `false` | Set the relay details and reference a Secret for authenticated SMTP. |
 | `image.tag` | Chart app version | Pin an upstream release when migrating or testing an upgrade. |
 
-Use the [searchable values reference](https://pen-pal.github.io/vaultwarden-helm/values.html) for keys, types, defaults, and descriptions. To retrieve the original defaults, run `helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.4`. Use `env` for non-sensitive settings, `extraEnv` or `envFrom` for existing Secrets, and `extraVolumes` and `extraVolumeMounts` for mounted files. Restart the Pod after updating a Secret consumed through environment variables. Settings saved in the admin UI can override Helm-provided environment values. [Upstream environment reference](https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template)
+Use the [searchable values reference](https://pen-pal.github.io/vaultwarden-helm/values.html) for keys, types, defaults, and descriptions. To retrieve the original defaults, run `helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.5`. Use `env` for non-sensitive settings, `extraEnv` or `envFrom` for existing Secrets, and `extraVolumes` and `extraVolumeMounts` for mounted files. Restart the Pod after updating a Secret consumed through environment variables. Settings saved in the admin UI can override Helm-provided environment values. [Upstream environment reference](https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template)
 
 For complete HTTPS, existing-PVC, PostgreSQL, SMTP, and Secret examples, see the [configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md).
 
@@ -130,7 +141,7 @@ If you configured the previous Helm feed URL or installed our earlier `vaultward
 helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --force-update
 helm repo update vaultwarden-chart
 helm upgrade vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.4 --namespace vaultwarden --wait --timeout 5m
+  --version 0.2.5 --namespace vaultwarden --wait --timeout 5m
 ```
 
 Use your actual release name and namespace. Add `-f vaultwarden.values.yaml` if you manage overrides in a file.

@@ -5,3 +5,5 @@ tests/
 *.tgz
 scripts/
 site/
+tmp/
+helm-signing-key.asc

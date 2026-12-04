@@ -1,22 +1,9 @@
 # Release and update process
 
-1. Review the [upstream Vaultwarden release notes](https://github.com/dani-garcia/vaultwarden/releases), including security fixes and migration notes. The scheduled GitHub workflow checks stable releases daily and opens a tracking issue when a newer version is available.
-2. Update `appVersion` and bump the chart version in `Chart.yaml`. Run the schema matrix, the live smoke test, and the migration/restore drill before tagging. For application updates, verify an upgrade with the persisted data from the prior release.
-3. Push `chart-v<VERSION>` from a commit on the default branch. GitHub Pages publishes the versioned archive and keeps previous version tags in the index. Do not move published tags.
-4. Verify with `helm repo update vaultwarden-chart` and `helm pull vaultwarden-chart/vaultwarden-helm --version VERSION`.
+1. Review the [upstream release notes](https://github.com/dani-garcia/vaultwarden/releases) for application updates. The scheduled workflow opens a tracking issue for a new stable release.
+2. Bump `version` in `Chart.yaml` and update its Artifact Hub changelog. For an application update, also update `appVersion` and run the [migration drill](MIGRATING.md) with persisted data from the prior release.
+3. Merge the change to `main`. GitHub Actions validates the chart, creates the `chart-v<VERSION>` tag, signs and verifies the archive, creates the GitHub release with the `.tgz` and `.tgz.prov` files, and deploys the Helm index and documentation to Pages. Future deploys reuse the verified release assets. Keep published versions and tags immutable.
 
-## List the chart on Artifact Hub
+The existing `vaultwarden-chart` registration automatically picks up versions from the Pages Helm index. Artifact Hub reads the signed chart’s fingerprint and key URL from `Chart.yaml` and detects the `.prov` file next to the archive. [Artifact Hub Helm annotations](https://artifacthub.io/docs/topics/annotations/helm/)
 
-In the signed-in Artifact Hub control panel, open **Repositories** and edit the existing entry using these values.
-
-| Field | Value |
-| --- | --- |
-| Owner | Your Artifact Hub account, or the organization that will maintain the chart |
-| Kind | Helm |
-| Name | `vaultwarden-chart` |
-| Display name | `Vaultwarden Helm Chart` |
-| URL | `https://pen-pal.github.io/vaultwarden-helm/` |
-
-The `vaultwarden-helm` package is published under our registered `vaultwarden-chart` Artifact Hub repository. Point its URL at the public Helm repository root. Artifact Hub reads `index.yaml` and the chart archives from that URL. The repository name becomes part of the public package URL and is permanent after saving. Leave authentication fields empty.
-
-For verified publisher status, copy the repository ID shown in the control panel and put it in `artifacthub-repo.yml` with the key `repositoryID`, then republish. Artifact Hub verifies the chart publisher on a subsequent indexing run. [Artifact Hub publisher guide](https://artifacthub.io/docs/topics/repositories/)
+The signing workflow uses the repository’s `HELM_SIGNING_KEY` Actions secret. The public key is tracked in `helm-signing-key.asc` and published on the Helm repository. Consumers can use Helm’s `--verify` flag starting with version `0.2.5`. [Verification instructions](README.md#verify-chart-provenance)

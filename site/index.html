@@ -58,6 +58,7 @@ helm upgrade --install vaultwarden vaultwarden-chart/__CHART_NAME__ \
 kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
       </div>
       <p>Open <a href="http://localhost:8080">localhost:8080</a> while the port forward runs. Public registration is disabled by default. The README explains how to create the first account and configure HTTPS before giving remote clients access. <a href="https://github.com/pen-pal/vaultwarden-helm#install-and-verify">First-account instructions</a></p>
+      <p>Releases starting with 0.2.5 include signed Helm provenance. <a href="https://github.com/pen-pal/vaultwarden-helm#verify-chart-provenance">Verify the chart archive</a></p>
     </section>
     <section id="examples" aria-labelledby="examples-title">
       <h2 id="examples-title">Values examples</h2>
