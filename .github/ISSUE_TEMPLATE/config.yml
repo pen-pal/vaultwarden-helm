@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/pen-pal/vaultwarden-helm/security/advisories/new
+    about: Report chart vulnerabilities privately. Never post them in a public issue.
+  - name: Vaultwarden application issue
+    url: https://github.com/dani-garcia/vaultwarden/issues
+    about: Bugs in Vaultwarden itself, rather than in this chart, belong upstream.

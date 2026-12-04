@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest a chart setting, example or documentation change.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The values, template or documentation change you have in mind. Native Kubernetes fields such as extraEnv, extraVolumes and service.spec may already cover it.
+    validations:
+      required: true

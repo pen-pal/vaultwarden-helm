@@ -1,0 +1,45 @@
+name: Bug report
+description: The chart renders, installs, upgrades or runs incorrectly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Redact domains, Secret names and anything else private. Never paste tokens, database URLs or vault data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error output
+      description: The Helm error, Pod events, or `kubectl logs deployment/vaultwarden` output.
+      render: text
+  - type: textarea
+    id: values
+    attributes:
+      label: Minimal values file
+      description: The smallest redacted values file that reproduces the problem.
+      render: yaml
+  - type: input
+    id: chart-version
+    attributes:
+      label: Chart version
+      placeholder: "0.2.5"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Kubernetes and Helm versions
+      placeholder: Kubernetes 1.36.2, Helm 4.3.2
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Storage, routing and platform
+      placeholder: Longhorn, ingress-nginx, k3s
