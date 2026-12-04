@@ -27,6 +27,7 @@ while IFS= read -r tag; do
   mkdir "$scratch/$tag"
   git archive "$tag" | tar -x -C "$scratch/$tag"
   metadata=$(helm show chart "$scratch/$tag")
+  chart_name=$(sed -n 's/^name: //p' <<< "$metadata")
   chart_version=$(sed -n 's/^version: //p' <<< "$metadata")
   app_version=$(sed -n 's/^appVersion: //p' <<< "$metadata" | tr -d '"')
   if [[ "$chart_version" != "$version" ]]; then
@@ -40,6 +41,7 @@ done <<< "$tags"
 
 helm repo index "$output" --url "$repository_url"
 sed -e "s|__REPOSITORY_URL__|$repository_url|g" \
+    -e "s|__CHART_NAME__|$chart_name|g" \
     -e "s|__CHART_VERSION__|$chart_version|g" \
     -e "s|__APP_VERSION__|$app_version|g" site/index.html > "$output/index.html"
 cp site/site.css site/site.js "$output/"

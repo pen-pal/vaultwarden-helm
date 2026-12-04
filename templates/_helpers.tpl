@@ -1,5 +1,6 @@
 {{- define "vaultwarden.name" -}}
-{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
+{{- /* Keep the workload identity stable across Helm package names. */ -}}
+{{- default "vaultwarden" .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
 {{- define "vaultwarden.fullname" -}}

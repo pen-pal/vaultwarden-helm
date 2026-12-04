@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Install Vaultwarden on Kubernetes with retained storage, optional HTTPS routing, and a tested migration path.">
-  <title>Vaultwarden Helm Chart</title>
+  <title>vaultwarden-helm</title>
   <link rel="stylesheet" href="site.css">
   <script defer src="site.js"></script>
 </head>
@@ -12,7 +12,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="header">
     <div class="frame header-inner">
-      <a class="brand" href="./">Vaultwarden Helm</a>
+      <a class="brand" href="./">vaultwarden-helm</a>
       <nav aria-label="Documentation">
         <a href="#install">Install</a>
         <a href="#examples">Examples</a>
@@ -42,7 +42,7 @@
         <button type="button" data-copy="install-command" hidden>Copy</button>
         <pre id="install-command"><code>helm repo add vaultwarden-chart __REPOSITORY_URL__/
 helm repo update vaultwarden-chart
-helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden \
+helm upgrade --install vaultwarden vaultwarden-chart/__CHART_NAME__ \
   --version __CHART_VERSION__ \
   --namespace vaultwarden --create-namespace --wait --timeout 5m</code></pre>
       </div>
@@ -73,7 +73,7 @@ kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
   </main>
   <footer class="frame footer">
     <a href="index.yaml">Helm index</a>
-    <a href="vaultwarden-__CHART_VERSION__.tgz">Chart archive</a>
+    <a href="__CHART_NAME__-__CHART_VERSION__.tgz">Chart archive</a>
     <a href="https://github.com/pen-pal/vault-warden-helm-chart/releases">Release notes</a>
     <a href="https://github.com/pen-pal/vault-warden-helm-chart/issues">Support</a>
     <a href="https://artifacthub.io/packages/search?repo=vault-warden-helm-chart">

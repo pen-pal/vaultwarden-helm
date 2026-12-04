@@ -26,6 +26,7 @@ def verify_pod(resources)
   service = resources.find { |doc| doc["kind"] == "Service" }
   selector = deployment.dig("selector", "matchLabels")
   assert(deployment.dig("strategy", "type") == "Recreate", "Vaultwarden must use Recreate")
+  assert(selector["app.kubernetes.io/name"] == "vaultwarden", "Workload name changed with the package name")
   assert(service.dig("spec", "selector") == selector, "Service selector differs from Deployment")
   assert(selector.all? { |key, value| deployment.dig("template", "metadata", "labels", key) == value }, "Pod does not match selector")
   assert(port.to_s == env.dig("ROCKET_PORT", "value"), "Rocket and container ports differ")
@@ -40,6 +41,8 @@ end
   env = verify_pod(default)
   claim = default.find { |doc| doc["kind"] == "PersistentVolumeClaim" }
   assert(claim.dig("metadata", "annotations", "helm.sh/resource-policy") == "keep", "PVC retention lost")
+  default_names = default.select { |doc| %w[Deployment Service PersistentVolumeClaim ServiceAccount].include?(doc["kind"]) }
+  assert(default_names.all? { |doc| doc.dig("metadata", "name") == "vaultwarden" }, "Default resource name changed with the package name")
   assert(!claim.fetch("spec").key?("storageClassName"), "Default must use the cluster StorageClass")
   assert(env.dig("SIGNUPS_ALLOWED", "value") == "false", "Signups enabled by default")
   assert(env.dig("DATABASE_URL", "value") == "sqlite:///data/db.sqlite3", "Wrong SQLite path")
