@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/pen-pal/vaultwarden-helm/compare/chart-v1.0.0...chart-v1.0.1) (2026-12-04)
+
+
+### Documentation
+
+* generate the README parameters reference from the values schema ([12cae41](https://github.com/pen-pal/vaultwarden-helm/commit/12cae413435943708d766a40d4969f1534074edd))
+* **site:** add Secret keys and upgrade, uninstall and migration sections ([428d3e8](https://github.com/pen-pal/vaultwarden-helm/commit/428d3e8183d193c8324939bd823a9963d98e833f))
+
 ## 1.0.0 (2026-12-04)
 
 
