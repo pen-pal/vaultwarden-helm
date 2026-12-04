@@ -4,9 +4,9 @@
 
 Deploy the upstream Vaultwarden password manager on Kubernetes. The chart starts one non-root replica with SQLite on a retained PVC, a private ClusterIP Service, and public registration disabled.
 
-**Chart:** `0.2.0` · **Vaultwarden:** `1.37.5` · **Kubernetes:** `1.30+` · **License:** MIT
+**Chart:** `0.2.1` · **Vaultwarden:** `1.37.5` · **Kubernetes:** `1.30+` · **License:** MIT
 
-[Helm repository](https://pen-pal.github.io/vault-warden-helm-chart/) · [Artifact Hub package](https://artifacthub.io/packages/helm/vault-warden-helm-chart/vaultwarden-helm) · [Default values](https://pen-pal.github.io/vault-warden-helm-chart/values.yaml) · [GitHub releases](https://github.com/pen-pal/vault-warden-helm-chart/releases) · [Configuration guide](https://github.com/pen-pal/vault-warden-helm-chart/blob/main/CONFIGURATION.md) · [Migration and recovery](https://github.com/pen-pal/vault-warden-helm-chart/blob/main/MIGRATING.md)
+[Helm repository](https://pen-pal.github.io/vaultwarden-helm/) · [Artifact Hub package](https://artifacthub.io/packages/helm/vault-warden-helm-chart/vaultwarden-helm) · [Default values](https://pen-pal.github.io/vaultwarden-helm/values.yaml) · [GitHub releases](https://github.com/pen-pal/vaultwarden-helm/releases) · [Configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md) · [Migration and recovery](https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md)
 
 ## Install and verify
 
@@ -15,11 +15,11 @@ On Artifact Hub, **Install** shows the Helm repository command. **Default values
 You need Helm 3 or 4, access to a Kubernetes namespace, and a default StorageClass or an existing writable PVC. For an existing claim, add `--set persistence.existingClaim=CLAIM_NAME` to the install command.
 
 ```sh
-helm repo add vaultwarden-chart https://pen-pal.github.io/vault-warden-helm-chart/
+helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --force-update
 helm repo update vaultwarden-chart
 
 helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.0 \
+  --version 0.2.1 \
   --namespace vaultwarden --create-namespace --wait --timeout 5m
 
 helm test vaultwarden --namespace vaultwarden
@@ -34,16 +34,16 @@ Open [localhost:8080](http://localhost:8080) while the port forward runs. To cre
 | --- | --- | --- |
 | Local or single-node Kubernetes | Default values and port forwarding | Default StorageClass |
 | Existing storage | `persistence.existingClaim` | Writable PVC in the release namespace |
-| Public HTTPS via Ingress | [Ingress values](https://pen-pal.github.io/vault-warden-helm-chart/examples/ingress.values.yaml) | IngressClass and TLS Secret, or TLS termination upstream |
-| Public HTTPS via Gateway API | [HTTPRoute values](https://pen-pal.github.io/vault-warden-helm-chart/examples/gateway.values.yaml) | HTTPS listener that accepts routes from the release namespace |
-| PostgreSQL and SMTP | [External services values](https://pen-pal.github.io/vault-warden-helm-chart/examples/external-postgresql.values.yaml) | Running services and existing Secrets |
-| Restrict network access | [NetworkPolicy values](https://pen-pal.github.io/vault-warden-helm-chart/examples/restricted-network.values.yaml) | CNI that enforces policy, with selectors adjusted for your proxy |
-| Cluster-assigned UID | [Platform UID values](https://pen-pal.github.io/vault-warden-helm-chart/examples/platform-uid.values.yaml) | Admission policy and writable storage for the assigned identity |
+| Public HTTPS via Ingress | [Ingress values](https://pen-pal.github.io/vaultwarden-helm/examples/ingress.values.yaml) | IngressClass and TLS Secret, or TLS termination upstream |
+| Public HTTPS via Gateway API | [HTTPRoute values](https://pen-pal.github.io/vaultwarden-helm/examples/gateway.values.yaml) | HTTPS listener that accepts routes from the release namespace |
+| PostgreSQL and SMTP | [External services values](https://pen-pal.github.io/vaultwarden-helm/examples/external-postgresql.values.yaml) | Running services and existing Secrets |
+| Restrict network access | [NetworkPolicy values](https://pen-pal.github.io/vaultwarden-helm/examples/restricted-network.values.yaml) | CNI that enforces policy, with selectors adjusted for your proxy |
+| Cluster-assigned UID | [Platform UID values](https://pen-pal.github.io/vaultwarden-helm/examples/platform-uid.values.yaml) | Admission policy and writable storage for the assigned identity |
 
 Download the relevant values files, replace placeholders, and combine them with multiple `-f` arguments. For example, preview an external PostgreSQL deployment with a Gateway:
 
 ```sh
-helm template vaultwarden vaultwarden-chart/vaultwarden-helm --version 0.2.0 \
+helm template vaultwarden vaultwarden-chart/vaultwarden-helm --version 0.2.1 \
   --namespace vaultwarden -f external-postgresql.values.yaml -f gateway.values.yaml
 ```
 
@@ -62,9 +62,9 @@ helm template vaultwarden vaultwarden-chart/vaultwarden-helm --version 0.2.0 \
 | `smtp.enabled` | `false` | Set the relay details and reference a Secret for authenticated SMTP. |
 | `image.tag` | Chart app version | Pin an upstream release when migrating or testing an upgrade. |
 
-Run `helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.0` for the full values reference. Use `env` for non-sensitive settings, `extraEnv` or `envFrom` for existing Secrets, and `extraVolumes` and `extraVolumeMounts` for mounted files. Restart the Pod after updating a Secret consumed through environment variables. Settings saved in the admin UI can override Helm-provided environment values. [Upstream environment reference](https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template)
+Run `helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.1` for the full values reference. Use `env` for non-sensitive settings, `extraEnv` or `envFrom` for existing Secrets, and `extraVolumes` and `extraVolumeMounts` for mounted files. Restart the Pod after updating a Secret consumed through environment variables. Settings saved in the admin UI can override Helm-provided environment values. [Upstream environment reference](https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template)
 
-For complete HTTPS, existing-PVC, PostgreSQL, SMTP, and Secret examples, see the [configuration guide](https://github.com/pen-pal/vault-warden-helm-chart/blob/main/CONFIGURATION.md).
+For complete HTTPS, existing-PVC, PostgreSQL, SMTP, and Secret examples, see the [configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md).
 
 ### HTTPS and existing services
 
@@ -74,12 +74,13 @@ For complete HTTPS, existing-PVC, PostgreSQL, SMTP, and Secret examples, see the
 
 ## Migrate, upgrade, and recover
 
-If you installed our earlier `vaultwarden` chart, upgrade the same Helm release in the same namespace using the new package name. Keep your existing values, including any name overrides and PVC settings. The chart retains the workload resource names and selectors.
+If you configured the previous Helm feed URL or installed our earlier `vaultwarden` chart, update the feed and upgrade the same Helm release in the same namespace. Keep your existing values, including any name overrides and PVC settings. The chart retains the workload resource names and selectors.
 
 ```sh
+helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --force-update
 helm repo update vaultwarden-chart
 helm upgrade vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.0 --namespace vaultwarden --wait --timeout 5m
+  --version 0.2.1 --namespace vaultwarden --wait --timeout 5m
 ```
 
 Use your actual release name and namespace. Add `-f vaultwarden.values.yaml` if you manage overrides in a file.
@@ -87,7 +88,7 @@ Use your actual release name and namespace. Add `-f vaultwarden.values.yaml` if 
 
 | Task | What to do |
 | --- | --- |
-| **Move an existing vault** | Follow the [migration guide](https://github.com/pen-pal/vault-warden-helm-chart/blob/main/MIGRATING.md). Stop the old workload before attaching its claim to the new release. Keep the original release available for rollback during cutover. |
+| **Move an existing vault** | Follow the [migration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md). Stop the old workload before attaching its claim to the new release. Keep the original release available for rollback during cutover. |
 | **Upgrade** | Back up the database and `/data`, read the upstream release notes, then run `helm upgrade` with your values file and an explicit chart version. The chart uses `Recreate`, so expect a short interruption. |
 | **Recover** | For SQLite, use `/vaultwarden backup` and copy the backup off the PVC. For an external database, use its native backup tooling. Restore to separate storage and verify before relying on the backup. |
 | **Uninstall and reinstall** | With default settings, Helm keeps a chart-created PVC. To attach it on reinstall, set `persistence.existingClaim`. The storage provider controls the lifecycle of the underlying volume. |
@@ -111,4 +112,4 @@ For startup failures, inspect `kubectl -n vaultwarden logs deployment/vaultwarde
 - Live Kubernetes 1.37 tests covered restricted Pod Security, SQLite and PostgreSQL startup, Pod replacement, and reattaching a retained PVC.
 - SQLite cutover and independent restore were tested with synthetic data from Guerzon 0.46.4 and Gissilabs 1.4.2. The tests checked database contents, a fixture attachment, the signing key, and HTTP health. Client login, sync, and provider-specific routing were outside those tests.
 
-This is an independent community chart for the upstream Vaultwarden image. Use the chart repository for packaging and Kubernetes issues, and the upstream project for Vaultwarden application issues. [Chart issues](https://github.com/pen-pal/vault-warden-helm-chart/issues) · [Security policy](https://github.com/pen-pal/vault-warden-helm-chart/blob/main/SECURITY.md) · [Release process](https://github.com/pen-pal/vault-warden-helm-chart/blob/main/RELEASING.md)
+This is an independent community chart for the upstream Vaultwarden image. Use the chart repository for packaging and Kubernetes issues, and the upstream project for Vaultwarden application issues. [Chart issues](https://github.com/pen-pal/vaultwarden-helm/issues) · [Security policy](https://github.com/pen-pal/vaultwarden-helm/blob/main/SECURITY.md) · [Release process](https://github.com/pen-pal/vaultwarden-helm/blob/main/RELEASING.md)

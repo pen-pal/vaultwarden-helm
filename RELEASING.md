@@ -7,7 +7,7 @@
 
 ## List the chart on Artifact Hub
 
-In the signed-in Artifact Hub control panel, open **Repositories → Add** and enter these values.
+In the signed-in Artifact Hub control panel, open **Repositories** and edit the existing entry using these values.
 
 | Field | Value |
 | --- | --- |
@@ -15,8 +15,8 @@ In the signed-in Artifact Hub control panel, open **Repositories → Add** and e
 | Kind | Helm |
 | Name | `vault-warden-helm-chart` |
 | Display name | `Vaultwarden Helm Chart` |
-| URL | `https://pen-pal.github.io/vault-warden-helm-chart/` |
+| URL | `https://pen-pal.github.io/vaultwarden-helm/` |
 
-The chart is published as `vaultwarden-helm` inside the existing repository. Use the public repository root. Artifact Hub reads `index.yaml` and the chart archives from that URL. The repository name becomes part of the public package URL and is permanent after saving. Leave authentication fields empty.
+The `vaultwarden-helm` package is published under our registered `vault-warden-helm-chart` Artifact Hub repository. Point its URL at the public Helm repository root. Artifact Hub reads `index.yaml` and the chart archives from that URL. The repository name becomes part of the public package URL and is permanent after saving. Leave authentication fields empty.
 
 For verified publisher status, copy the repository ID shown in the control panel and put it in `artifacthub-repo.yml` with the key `repositoryID`, then republish. Artifact Hub verifies the chart publisher on a subsequent indexing run. [Artifact Hub publisher guide](https://artifacthub.io/docs/topics/repositories/)

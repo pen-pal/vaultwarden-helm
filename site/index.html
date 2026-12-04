@@ -17,7 +17,7 @@
         <a href="#install">Install</a>
         <a href="#examples">Examples</a>
         <a href="#migration">Migration</a>
-        <a href="https://github.com/pen-pal/vault-warden-helm-chart">GitHub</a>
+        <a href="https://github.com/pen-pal/vaultwarden-helm">GitHub</a>
       </nav>
     </div>
   </header>
@@ -27,7 +27,7 @@
       <p class="summary">Run the upstream password manager with a retained data volume, private access by default, and your choice of HTTPS ingress.</p>
       <div class="actions">
         <a class="primary" href="#install">Install with Helm</a>
-        <a href="https://github.com/pen-pal/vault-warden-helm-chart/blob/main/CONFIGURATION.md">Configuration reference</a>
+        <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md">Configuration reference</a>
       </div>
       <dl class="versions">
         <div><dt>Chart</dt><dd>__CHART_VERSION__</dd></div>
@@ -40,7 +40,7 @@
       <p>Use a Kubernetes namespace with a default StorageClass, or point the chart at an existing writable PVC with <code>persistence.existingClaim</code>.</p>
       <div class="snippet">
         <button type="button" data-copy="install-command" hidden>Copy</button>
-        <pre id="install-command"><code>helm repo add vaultwarden-chart __REPOSITORY_URL__/
+        <pre id="install-command"><code>helm repo add vaultwarden-chart __REPOSITORY_URL__/ --force-update
 helm repo update vaultwarden-chart
 helm upgrade --install vaultwarden vaultwarden-chart/__CHART_NAME__ \
   --version __CHART_VERSION__ \
@@ -51,7 +51,7 @@ helm upgrade --install vaultwarden vaultwarden-chart/__CHART_NAME__ \
         <pre id="verify-command"><code>helm test vaultwarden --namespace vaultwarden
 kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
       </div>
-      <p>Open <a href="http://localhost:8080">localhost:8080</a> while the port forward runs. Public registration is disabled by default. The README explains how to create the first account and configure HTTPS before giving remote clients access. <a href="https://github.com/pen-pal/vault-warden-helm-chart#install-and-verify">First-account instructions</a></p>
+      <p>Open <a href="http://localhost:8080">localhost:8080</a> while the port forward runs. Public registration is disabled by default. The README explains how to create the first account and configure HTTPS before giving remote clients access. <a href="https://github.com/pen-pal/vaultwarden-helm#install-and-verify">First-account instructions</a></p>
     </section>
     <section id="examples" aria-labelledby="examples-title">
       <h2 id="examples-title">Choose a values file</h2>
@@ -68,14 +68,14 @@ kubectl -n vaultwarden port-forward svc/vaultwarden 8080:80</code></pre>
     <section id="migration" aria-labelledby="migration-title">
       <h2 id="migration-title">Move an existing vault</h2>
       <p>The migration guide describes reusing an existing PVC, preserving credentials, testing a restore, and rolling back. SQLite cutover and independent restore were tested with synthetic data from Guerzon 0.46.4 and Gissilabs 1.4.2.</p>
-      <a href="https://github.com/pen-pal/vault-warden-helm-chart/blob/main/MIGRATING.md">Migration and recovery guide</a>
+      <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md">Migration and recovery guide</a>
     </section>
   </main>
   <footer class="frame footer">
     <a href="index.yaml">Helm index</a>
     <a href="__CHART_NAME__-__CHART_VERSION__.tgz">Chart archive</a>
-    <a href="https://github.com/pen-pal/vault-warden-helm-chart/releases">Release notes</a>
-    <a href="https://github.com/pen-pal/vault-warden-helm-chart/issues">Support</a>
+    <a href="https://github.com/pen-pal/vaultwarden-helm/releases">Release notes</a>
+    <a href="https://github.com/pen-pal/vaultwarden-helm/issues">Support</a>
     <a href="https://artifacthub.io/packages/search?repo=vault-warden-helm-chart">
       <img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/vault-warden-helm-chart" alt="Artifact Hub">
     </a>

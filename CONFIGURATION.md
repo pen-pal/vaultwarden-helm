@@ -1,22 +1,22 @@
 # Configure Vaultwarden on Kubernetes
 
-Use this guide with the [published default values](https://pen-pal.github.io/vault-warden-helm-chart/values.yaml). On Artifact Hub, **Default values** shows the complete file, and **Values Schema** lets you search the inputs accepted by this release.
+Use this guide with the [published default values](https://pen-pal.github.io/vaultwarden-helm/values.yaml). On Artifact Hub, **Default values** shows the complete file, and **Values Schema** lets you search the inputs accepted by this release.
 
 ## Keep the values for your release
 
 Save overrides in a team-managed `vaultwarden.values.yaml`. Keep credentials in Kubernetes Secrets or an external provider and put only their Kubernetes names and keys in values. Add and update the chart repository before fetching a chart version.
 
 ```sh
-helm repo add vaultwarden-chart https://pen-pal.github.io/vault-warden-helm-chart/
+helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --force-update
 helm repo update vaultwarden-chart
-helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.0
+helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.1
 ```
 
 Render your overrides before applying them.
 
 ```sh
 helm template vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.0 --namespace vaultwarden -f vaultwarden.values.yaml
+  --version 0.2.1 --namespace vaultwarden -f vaultwarden.values.yaml
 ```
 
 ## Set up HTTPS
@@ -93,6 +93,6 @@ Use `env` for non-sensitive app settings. Use `extraEnv` or `envFrom` for Secret
 
 - **First account:** Invite the bootstrap user through a configured admin UI, or temporarily enable `vaultwarden.signupsAllowed` while the service is private. Reset it after registration.
 - **Network policy:** Allow ingress from your proxy and the Helm test Pod if enabled. Keep required egress to DNS, the database, and SMTP if you also restrict egress.
-- **Pod identity:** Verify `/data` is writable by the chart's default UID/GID 1000 or by the UID your platform allocates. See the [platform UID values](https://pen-pal.github.io/vault-warden-helm-chart/examples/platform-uid.values.yaml) for an override.
+- **Pod identity:** Verify `/data` is writable by the chart's default UID/GID 1000 or by the UID your platform allocates. See the [platform UID values](https://pen-pal.github.io/vaultwarden-helm/examples/platform-uid.values.yaml) for an override.
 - **Health:** Use `helm test vaultwarden -n vaultwarden` to check Service reachability and `kubectl -n vaultwarden logs deployment/vaultwarden` for application startup errors.
-- **Upgrade and restore:** Back up the database and `/data` before changing versions. Read the upstream release notes and test restoration on separate storage. See the [tested migration guide](https://github.com/pen-pal/vault-warden-helm-chart/blob/main/MIGRATING.md) to move an existing vault.
+- **Upgrade and restore:** Back up the database and `/data` before changing versions. Read the upstream release notes and test restoration on separate storage. See the [tested migration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md) to move an existing vault.
