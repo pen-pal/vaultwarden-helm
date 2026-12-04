@@ -7,3 +7,14 @@ scripts/
 site/
 tmp/
 helm-signing-key.asc
+# Repository tooling and contributor docs, not part of the chart.
+.gitignore
+.gitleaks.toml
+.pre-commit-config.yaml
+.release-please-manifest.json
+.trivyignore
+release-please-config.json
+artifacthub-repo.yml
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+RELEASING.md
