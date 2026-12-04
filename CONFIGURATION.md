@@ -9,14 +9,14 @@ Save overrides in a team-managed `vaultwarden.values.yaml`. Keep credentials in 
 ```sh
 helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/ --force-update
 helm repo update vaultwarden-chart
-helm show values vaultwarden-chart/vaultwarden-helm --version 0.2.4
+helm show values vaultwarden-chart/vaultwarden-helm
 ```
 
 Render your overrides before applying them. When you pass several `-f` files, Helm merges maps and applies later inputs last. Lists such as `httpRoute.parentRefs` and `envFrom` are replaced as a unit.
 
 ```sh
 helm template vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 0.2.4 --namespace vaultwarden -f vaultwarden.values.yaml
+  --namespace vaultwarden -f vaultwarden.values.yaml
 ```
 
 ## Set up HTTPS

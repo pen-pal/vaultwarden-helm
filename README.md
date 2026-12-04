@@ -52,7 +52,7 @@ kubectl --namespace vaultwarden port-forward svc/vaultwarden 8080:80
 
 Open [localhost:8080](http://localhost:8080) while the port forward runs. In production, pin the chart with `--version` and keep your overrides in a values file.
 
-Releases after `0.2.5` are also published as OCI artifacts, so you can install without adding a repository:
+Every release is also published as an OCI artifact, so you can install without adding a repository:
 
 ```sh
 helm upgrade --install vaultwarden oci://ghcr.io/pen-pal/charts/vaultwarden-helm \
@@ -65,7 +65,7 @@ Public signups are disabled. Either invite the first user from the admin UI (set
 
 ### Verify a release
 
-Chart archives from `0.2.5` onward are signed. Compare the key fingerprint with `66BED9DF572E76706486A8A5DAD434CE34F00733` before trusting it.
+Every chart archive is signed. Compare the key fingerprint with `08B0CAB9961210DA9B754EDC67FE978A5B23B07D` before trusting it.
 
 ```sh
 curl -fsSLo helm-signing-key.asc https://pen-pal.github.io/vaultwarden-helm/helm-signing-key.asc
@@ -164,7 +164,6 @@ The [configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/
 | --- | --- |
 | **Upgrade** | Back up the database and `/data`, read the [upstream release notes](https://github.com/dani-garcia/vaultwarden/releases) and the [changelog](https://github.com/pen-pal/vaultwarden-helm/blob/main/CHANGELOG.md), then `helm upgrade` with your values and an explicit `--version`. `Recreate` means a short interruption. |
 | **Move an existing vault** | Follow the [migration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md). Stop the old workload before attaching its claim, and keep the old release for rollback. |
-| **From the old `vaultwarden` chart name** | Upgrade the same release in the same namespace to `vaultwarden-chart/vaultwarden-helm` with your existing values. Resource names and selectors are unchanged. |
 | **Back up and recover** | For SQLite, run `/vaultwarden backup` and copy the result off the PVC. For an external database, use its native tooling. Test restores on separate storage. [Upstream backup guide](https://github.com/dani-garcia/vaultwarden/wiki/Backing-up-your-vault) |
 | **Uninstall and reinstall** | The chart-created PVC is kept. Set `persistence.existingClaim` to its name to attach it again. |
 

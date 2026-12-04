@@ -2,7 +2,7 @@ apiVersion: v2
 name: vaultwarden-helm
 description: Vaultwarden password manager for Kubernetes with durable storage and optional HTTPS routing
 type: application
-version: 0.2.5
+version: 0.0.0
 appVersion: "1.37.5"
 kubeVersion: ">=1.30.0-0"
 home: https://pen-pal.github.io/vaultwarden-helm/
@@ -20,11 +20,13 @@ annotations:
   artifacthub.io/category: security
   artifacthub.io/license: MIT
   artifacthub.io/signKey: |
-    fingerprint: 66BED9DF572E76706486A8A5DAD434CE34F00733
+    fingerprint: 08B0CAB9961210DA9B754EDC67FE978A5B23B07D
     url: https://pen-pal.github.io/vaultwarden-helm/helm-signing-key.asc
   artifacthub.io/changes: |
     - kind: added
-      description: Sign chart releases in GitHub Actions and publish Helm provenance for verification.
+      description: First stable release.
+    - kind: added
+      description: Signed Helm provenance and cosign-signed OCI artifacts on GHCR.
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues

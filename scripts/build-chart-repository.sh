@@ -49,8 +49,11 @@ publish_signed_chart() {
       gpg --batch --homedir "$scratch/gnupg" --export-secret-keys "$fingerprint" > "$scratch/secring.gpg"
       unset HELM_SIGNING_KEY
     fi
+    # Helm selects the signing key by user ID, so look it up from the fingerprint.
+    key_name=$(gpg --batch --no-options --homedir "$scratch" --with-colons --show-keys "$key_file" |
+      awk -F: -v expected="$fingerprint" '$1 == "pub" { match_key = 0 } $1 == "fpr" { match_key = ($10 == expected) } match_key && $1 == "uid" { print $10; exit }')
     helm package "$chart" --destination "$output" --sign \
-      --key 'Vaultwarden Helm Releases' --keyring "$scratch/secring.gpg"
+      --key "${key_name:?No user ID for $fingerprint}" --keyring "$scratch/secring.gpg"
     helm verify --keyring "$keyring" "$output/$archive"
 
     if [[ "$status" == true ]]; then

@@ -5,7 +5,7 @@
       "release-type": "helm",
       "component": "chart",
       "include-component-in-tag": true,
-      "bump-minor-pre-major": true,
+      "initial-version": "1.0.0",
       "draft": true,
       "force-tag-creation": true,
       "changelog-sections": [

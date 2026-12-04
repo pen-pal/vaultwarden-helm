@@ -2,7 +2,7 @@
 
 Releases are automated with [Release Please](https://github.com/googleapis/release-please) and [Conventional Commits](https://www.conventionalcommits.org/).
 
-1. Merge pull requests to `main` with Conventional Commit titles. `fix:` and `docs:` bump the patch version, `feat:` bumps the minor version, and `!` or `BREAKING CHANGE:` bumps the minor version while the chart is below `1.0.0`. `ci:`, `chore:`, `test:` and `refactor:` do not release.
+1. Merge pull requests to `main` with Conventional Commit titles. `fix:` and `docs:` bump the patch version, `feat:` bumps the minor version, and `!` or `BREAKING CHANGE:` bumps the major version. The first release is `1.0.0`. `ci:`, `chore:`, `test:` and `refactor:` do not release.
 2. Release Please keeps one release pull request open. It bumps `version` in `Chart.yaml` and adds the next section to `CHANGELOG.md`. Before merging it, update the `artifacthub.io/changes` annotation in `Chart.yaml` on the release branch so Artifact Hub shows the same changes.
 3. Merge the release pull request. GitHub Actions then:
    - tags the merge commit `chart-v<VERSION>` and creates a draft GitHub release from the changelog;
@@ -18,7 +18,7 @@ The scheduled `Track Vaultwarden releases` workflow opens an issue for each new 
 
 ## Repository settings
 
-- `HELM_SIGNING_KEY` (secret): the armored private key for fingerprint `66BED9DF572E76706486A8A5DAD434CE34F00733`. The public key is tracked in `helm-signing-key.asc` and published on the Helm repository.
+- `HELM_SIGNING_KEY` (secret): the armored private key for fingerprint `08B0CAB9961210DA9B754EDC67FE978A5B23B07D`. The public key is tracked in `helm-signing-key.asc` and published on the Helm repository.
 - `RELEASE_APP_CLIENT_ID` (variable) and `RELEASE_APP_PRIVATE_KEY` (secret), optional: a GitHub App that opens release pull requests. Pull requests opened with the default `GITHUB_TOKEN` do not trigger CI, so without the App the release pull request has no status checks.
 - After the first OCI publish, set the `vaultwarden-helm` GHCR package visibility to public.
 
