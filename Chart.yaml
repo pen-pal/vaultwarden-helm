@@ -11,11 +11,15 @@ icon: https://pen-pal.github.io/vaultwarden-helm/chart-icon.png
 sources:
   - https://github.com/pen-pal/vaultwarden-helm
   - https://github.com/dani-garcia/vaultwarden
+maintainers:
+  - name: pen-pal
+    url: https://github.com/pen-pal
 keywords:
   - vaultwarden
   - bitwarden
   - password-manager
   - self-hosted
+  - security
 annotations:
   artifacthub.io/alternativeName: vaultwarden
   artifacthub.io/category: security
@@ -25,9 +29,9 @@ annotations:
     url: https://pen-pal.github.io/vaultwarden-helm/helm-signing-key.asc
   artifacthub.io/changes: |
     - kind: added
-      description: First stable release.
+      description: README parameters reference generated from the values schema, with warnings on risky settings.
     - kind: added
-      description: Signed Helm provenance and cosign-signed OCI artifacts on GHCR.
+      description: Documented Secret keys, uninstall behavior and per-version upgrade notes.
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues
