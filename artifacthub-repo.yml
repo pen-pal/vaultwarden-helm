@@ -1,1 +1,5 @@
 repositoryID: ea004b1b-aff2-4fb7-b289-579a2914ea4e
+# The chart was renamed from vaultwarden to vaultwarden-helm in 0.2.0. Old
+# versions stay in index.yaml for existing Helm users, but not on Artifact Hub.
+ignore:
+  - name: vaultwarden
