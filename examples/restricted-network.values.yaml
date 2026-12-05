@@ -1,17 +1,10 @@
-# Only set ingress rules once you know which namespace your proxy sends from.
-# This sample leaves egress unrestricted for DNS, SMTP and database access.
+# Allow ingress only from your proxy's namespace (the Helm test Pod is always
+# allowed) and restrict egress to DNS, public HTTPS/HTTP, and the database and
+# SMTP ports when those are configured. Change the namespace to your proxy's.
 networkPolicy:
   enabled: true
-  spec:
-    policyTypes: [Ingress]
-    ingress:
-      - from:
-          - namespaceSelector:
-              matchLabels:
-                kubernetes.io/metadata.name: gateway-system
-        ports: [{port: http, protocol: TCP}]
-      - from:
-          - podSelector:
-              matchLabels:
-                app.kubernetes.io/name: vaultwarden-test
-        ports: [{port: http, protocol: TCP}]
+  ingress:
+    from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: gateway-system

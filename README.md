@@ -174,7 +174,7 @@ Each file is a small override of the chart defaults. Combine one routing example
 | [Existing data claim](https://pen-pal.github.io/vaultwarden-helm/examples/existing-pvc.values.yaml) | Reattach a writable PVC for a reinstall or migration. | Bound PVC in the release namespace |
 | [PostgreSQL, SMTP and admin](https://pen-pal.github.io/vaultwarden-helm/examples/external-postgresql.values.yaml) | Secret-backed database URL, authenticated mail and an admin token. | External services, a data PVC and the [Secrets](#-existing-secrets) |
 | [CloudNativePG](https://pen-pal.github.io/vaultwarden-helm/examples/cloudnativepg.values.yaml) | Use the connection Secret of an in-cluster [CloudNativePG](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md#postgresql-with-cloudnativepg) database. | The CloudNativePG operator and a Ready `Cluster` named `vaultwarden-db` |
-| [NetworkPolicy](https://pen-pal.github.io/vaultwarden-helm/examples/restricted-network.values.yaml) | Allow ingress only from your proxy and the Helm test Pod. | A CNI that enforces policy |
+| [NetworkPolicy](https://pen-pal.github.io/vaultwarden-helm/examples/restricted-network.values.yaml) | Allow ingress only from your proxy; limit egress to DNS, public web, the database and SMTP. | A CNI that enforces policy |
 | [Platform-assigned UID](https://pen-pal.github.io/vaultwarden-helm/examples/platform-uid.values.yaml) | Let an admission policy such as OpenShift's assign the Pod identity. | Storage writable by the assigned identity |
 
 For example, SQLite behind an Ingress (`vaultwarden.values.yaml`):
@@ -318,7 +318,12 @@ Every value the chart accepts, generated from `values.yaml` and `values.schema.j
 | `httpRoute.hostnames` | `[]` | array | Hostnames the HTTPRoute accepts. An empty list uses the hostname from vaultwarden.domain. |
 | `httpRoute.parentRefs` | `[]` | array | Gateway listener references. Include the Gateway namespace and listener sectionName when needed. |
 | `networkPolicy.enabled` | `false` | boolean | Create a NetworkPolicy for Vaultwarden Pods. Enforcement requires a compatible CNI. |
-| `networkPolicy.spec` | `{}` | object | NetworkPolicy rules. The chart supplies the workload selector. Include policyTypes and allow the proxy and Helm test traffic as appropriate. |
+| `networkPolicy.ingress.from` | `[]` | array | NetworkPolicy peers allowed to reach the http port, such as the ingress controller's namespace. Empty allows any source. The Helm test Pod is always allowed. |
+| `networkPolicy.egress.enabled` | `true` | boolean | Restrict outbound traffic. The database and SMTP ports are allowed when those features are configured. |
+| `networkPolicy.egress.dns` | `true` | boolean | Allow DNS on UDP and TCP port 53. |
+| `networkPolicy.egress.web` | `true` | boolean | Allow TCP 80 and 443 to public addresses for icons, the push relay and HIBP. Private ranges, link-local addresses and cloud metadata stay blocked. |
+| `networkPolicy.egress.extra` | `[]` | array | Additional native NetworkPolicy egress rules, such as an in-cluster service on a non-default port. |
+| `networkPolicy.spec` | `{}` | object | A complete NetworkPolicy spec that replaces every preset. The chart supplies the workload selector; include policyTypes. |
 
 ### Pod identity and scheduling
 
@@ -367,7 +372,7 @@ Every value the chart accepts, generated from `values.yaml` and `values.schema.j
 | `Error: values don't meet the specifications of the schema` | A misspelled or unsupported key. Compare it with [Parameters](#-parameters). |
 | Local access works but the public URL fails | DNS, the certificate, `vaultwarden.domain`, and the Ingress or HTTPRoute status. |
 | The admin page says it is disabled | `vaultwarden.adminToken.existingSecret` is unset, or the Secret key is missing. |
-| `helm test` times out with NetworkPolicy enabled | The policy must allow the Helm test Pod to reach the Service. |
+| `helm test` times out with NetworkPolicy enabled | The presets allow the Helm test Pod. A custom `networkPolicy.spec` must allow it explicitly. |
 
 Start with `kubectl -n vaultwarden logs deployment/vaultwarden` before changing the release.
 

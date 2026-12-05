@@ -80,19 +80,35 @@ assert(listed == expected, "artifacthub.io/images #{listed} must match #{expecte
   assert(verify_pod(document).dig("ROCKET_ADDRESS", "value") == "::", "IPv6 bind address was lost")
   documents.concat(document)
 
+  policy = render(version, "-f", File.join(CHART, "examples", "restricted-network.values.yaml"),
+    "--set", "database.type=postgresql,database.existingSecret=db,smtp.enabled=true,smtp.host=mail,smtp.from=a@b.c,smtp.security=force_tls")
+  spec = policy.find { |doc| doc["kind"] == "NetworkPolicy" }.fetch("spec")
+  egress_ports = spec.fetch("egress").flat_map { |rule| rule.fetch("ports").map { |port| port["port"] } }
+  web = spec.fetch("egress").find { |rule| rule.key?("to") }
+  assert(spec["policyTypes"] == %w[Ingress Egress], "Presets must restrict both directions")
+  assert(egress_ports == [53, 53, 80, 443, 5432, 465], "Unexpected egress ports #{egress_ports}")
+  assert(web.dig("to", 0, "ipBlock", "except").include?("169.254.0.0/16"), "Cloud metadata must stay blocked")
+  assert(spec["ingress"].any? { |rule| rule.dig("from", 0, "podSelector", "matchLabels", "app.kubernetes.io/name") == "vaultwarden-test" }, "Helm test Pod blocked")
+  documents.concat(policy)
+  open_ingress = render(version, "--set", "networkPolicy.enabled=true,networkPolicy.egress.enabled=false")
+  spec = open_ingress.find { |doc| doc["kind"] == "NetworkPolicy" }.fetch("spec")
+  assert(spec["policyTypes"] == ["Ingress"] && !spec["ingress"][0].key?("from"), "Empty ingress.from must allow any source on http only")
+  legacy = render(version, "--set-json", 'networkPolicy={"enabled":true,"spec":{"policyTypes":["Ingress"],"ingress":[]}}')
+  assert(legacy.find { |doc| doc["kind"] == "NetworkPolicy" }.dig("spec", "ingress") == [], "A full spec must replace the presets")
+  render(version, "--set-json", 'networkPolicy={"enabled":true,"spec":{"ingress":[]}}', error: "policyTypes is required")
+
   {
     "replicaCount=2" => "replicaCount",
     "database.type=postgresql" => "database.existingSecret is required",
     "persistence.enabled=false,persistence.existingClaim=old" => "persistence.existingClaim requires",
     "ingress.enabled=true" => "must be an HTTPS origin",
     "httpRoute.enabled=true,vaultwarden.domain=https://vault.example.com" => "httpRoute.parentRefs is required",
-    "networkPolicy.enabled=true" => "policyTypes is required",
     "smtp.enabled=true" => "smtp.host is required",
     "env.ROCKET_PORT=80" => "overlaps a chart-managed variable",
     "service.nodePort=31080" => "nodePort requires"
   }.each { |values, error| render(version, "--set", values, error: error) }
 
-  puts "#{version}: example renders, durability and security defaults, and nine rejection cases passed"
+  puts "#{version}: example renders, durability and security defaults, and rejection cases passed"
   next unless ARGV.include?("--schemas")
 
   input = documents.compact.map { |doc| YAML.dump(doc) }.uniq.join

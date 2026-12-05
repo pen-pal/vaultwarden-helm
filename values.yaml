@@ -83,8 +83,18 @@ httpRoute:
 
 networkPolicy:
   enabled: false # Requires CNI support.
-  # Set explicit policyTypes and the peers your cluster needs. Keep access to
-  # the Service and Helm test Pod, DNS, your database and SMTP as appropriate.
+  ingress:
+    # Peers allowed to reach the http port, such as your ingress controller's
+    # namespace. Empty allows any source. The Helm test Pod is always allowed.
+    from: []
+  egress:
+    enabled: true # Restrict outbound traffic to the rules below.
+    dns: true # UDP and TCP port 53.
+    web: true # TCP 80 and 443 to public addresses only: icons, push relay, HIBP.
+    # The database port (5432 or 3306) and the SMTP port are allowed when
+    # those features are configured. Add native egress rules for anything else.
+    extra: []
+  # A complete NetworkPolicy spec. When set, it replaces every preset above.
   spec: {}
 
 serviceAccount:

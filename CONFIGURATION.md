@@ -120,7 +120,7 @@ Use `env` for non-sensitive app settings. Use `extraEnv` or `envFrom` for Secret
 ## Operate the release
 
 - **First account:** Invite the bootstrap user through a configured admin UI, or temporarily enable `vaultwarden.signupsAllowed` while the service is private. Reset it after registration.
-- **Network policy:** Allow ingress from your proxy and the Helm test Pod if enabled. Keep required egress to DNS, the database, and SMTP if you also restrict egress.
+- **Network policy:** Set `networkPolicy.ingress.from` to your proxy's namespace. The presets allow the Helm test Pod, DNS, public HTTP and HTTPS (icons, push relay, HIBP), and the database and SMTP ports when configured; private ranges and cloud metadata stay blocked on the web ports. Add `networkPolicy.egress.extra` rules for anything else, such as a database on a non-default port, or replace everything with `networkPolicy.spec`.
 - **Pod identity:** Verify `/data` is writable by the chart's default UID/GID 1000 or by the UID your platform allocates. See the [platform UID values](https://pen-pal.github.io/vaultwarden-helm/examples/platform-uid.values.yaml) for an override.
 - **Health:** Use `helm test vaultwarden -n vaultwarden` to check Service reachability and `kubectl -n vaultwarden logs deployment/vaultwarden` for application startup errors.
 - **Upgrade and restore:** Back up the database and `/data` before changing versions. Read the upstream release notes and test restoration on separate storage. See the [tested migration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md) to move an existing vault.
