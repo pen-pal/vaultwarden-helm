@@ -37,6 +37,8 @@ annotations:
       description: NetworkPolicy presets. Set networkPolicy.ingress.from to your proxy; egress is limited to DNS, public HTTP and HTTPS, and the database and SMTP ports, with private ranges and cloud metadata blocked. A full networkPolicy.spec still replaces the presets.
     - kind: added
       description: CloudNativePG guide and example values that use the operator-created connection Secret for an in-cluster PostgreSQL database.
+    - kind: added
+      description: Database guide for SQLite, PostgreSQL and MySQL/MariaDB, covering URL escaping, verified TLS, operator Secrets, tuning, backups and switching backends, with a MySQL/MariaDB TLS example.
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues

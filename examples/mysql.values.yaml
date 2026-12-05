@@ -1,0 +1,16 @@
+# Connect to MySQL or MariaDB over verified TLS. The vaultwarden-db Secret
+# holds DATABASE_URL, for example
+#   mysql://vaultwarden:PASSWORD@mysql.example.com:3306/vaultwarden?ssl_ca=/etc/vaultwarden-db-ca/ca.pem
+# and vaultwarden-db-ca holds the server's CA certificate as ca.pem. MariaDB
+# 11.4 or later needs neither the ssl_ca parameter nor the CA mount.
+database:
+  type: mysql
+  existingSecret: vaultwarden-db
+  key: DATABASE_URL
+extraVolumes:
+  - name: db-ca
+    secret:
+      secretName: vaultwarden-db-ca
+      items: [{key: ca.pem, path: ca.pem}]
+extraVolumeMounts:
+  - {name: db-ca, mountPath: /etc/vaultwarden-db-ca, readOnly: true}

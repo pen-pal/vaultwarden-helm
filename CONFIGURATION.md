@@ -60,8 +60,8 @@ Keep `service.type: ClusterIP` behind the ingress or gateway. Route the entire o
 | --- | --- | --- |
 | SQLite on a chart-managed PVC | Leave `database.type: sqlite`. Set `persistence.storageClass` and `persistence.size` if needed. | A suitable StorageClass |
 | Reuse existing storage | `persistence.existingClaim` | A writable PVC in the release namespace |
-| PostgreSQL | `database.type: postgresql`, `database.existingSecret`, `database.key` | An external database and a Secret containing a `postgresql://` URL |
-| MySQL or MariaDB | `database.type: mysql`, `database.existingSecret`, `database.key` | An external database and a Secret containing a `mysql://` URL |
+| PostgreSQL | `database.type: postgresql`, `database.existingSecret`, `database.key` | A database and a Secret containing a `postgresql://` URL. See the [database guide](DATABASES.md#postgresql). |
+| MySQL or MariaDB | `database.type: mysql`, `database.existingSecret`, `database.key` | A `utf8mb4` database, a Secret containing a `mysql://` URL, and usually the server's CA. See the [database guide](DATABASES.md#mysql-and-mariadb). |
 | Admin UI | `vaultwarden.adminToken.existingSecret` and optional `key` | A Secret containing an Argon2 PHC hash. The default key is `ADMIN_TOKEN`. |
 | Authenticated SMTP | `smtp.enabled`, `smtp.host`, `smtp.from`, `smtp.security`, `smtp.existingSecret` | A relay and a Secret containing `SMTP_USERNAME` and `SMTP_PASSWORD`, unless you set alternate key names |
 
@@ -87,33 +87,7 @@ smtp:
 
 Even with an external database, keep persistent storage for `/data`. It holds attachments, Sends, configuration, and the server signing key. The chart runs one replica and uses the `Recreate` Deployment strategy. Applying a new image or configuration normally causes a short interruption. Helm keeps chart-created PVCs by default, while the storage provider controls the lifecycle of the underlying volume.
 
-### PostgreSQL with CloudNativePG
-
-[CloudNativePG](https://cloudnative-pg.io/) runs PostgreSQL in the cluster and writes a ready connection URL to a Secret, so the chart can use it without copying credentials. The chart does not create the database itself: the operator stays optional, and the database keeps its own lifecycle when you upgrade or uninstall Vaultwarden.
-
-1. [Install the operator](https://cloudnative-pg.io/documentation/current/installation_upgrade/).
-2. Create a cluster in the release namespace:
-
-   ```yaml
-   apiVersion: postgresql.cnpg.io/v1
-   kind: Cluster
-   metadata:
-     name: vaultwarden-db
-     namespace: vaultwarden
-   spec:
-     instances: 2 # A primary and one replica for failover.
-     storage:
-       size: 5Gi
-     bootstrap:
-       initdb:
-         database: vaultwarden
-         owner: vaultwarden
-   ```
-
-3. Wait until `kubectl -n vaultwarden wait cluster/vaultwarden-db --for=condition=Ready --timeout=5m` succeeds. The operator creates the `vaultwarden-db-app` Secret, whose `uri` key holds `postgresql://vaultwarden:...@vaultwarden-db-rw.vaultwarden:5432/vaultwarden`.
-4. Install the chart with the [CloudNativePG example](https://pen-pal.github.io/vaultwarden-helm/examples/cloudnativepg.values.yaml), which sets `database.type: postgresql`, `database.existingSecret: vaultwarden-db-app` and `database.key: uri`. Vaultwarden creates its tables on first start.
-
-The `-rw` Service always points at the current primary, so failover needs no chart change. Configure [backups](https://cloudnative-pg.io/documentation/current/backup/) for the cluster, for example scheduled backups to object storage, and keep backing up the `/data` PVC as well. With `networkPolicy` presets enabled, Vaultwarden's egress to port 5432 is already allowed.
+The [database guide](DATABASES.md) covers choosing a backend, URL escaping, TLS for PostgreSQL and MySQL/MariaDB, operators such as CloudNativePG and mariadb-operator, tuning, backups and switching backends.
 
 Use `env` for non-sensitive app settings. Use `extraEnv` or `envFrom` for Secret and ConfigMap references, or `extraVolumes` and `extraVolumeMounts` for mounted files. Restart the workload when a Secret consumed as environment variables changes. Changes saved in Vaultwarden's admin UI can override environment values. [Upstream settings](https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template)
 
