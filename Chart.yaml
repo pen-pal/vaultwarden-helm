@@ -35,6 +35,8 @@ annotations:
   artifacthub.io/changes: |
     - kind: added
       description: NetworkPolicy presets. Set networkPolicy.ingress.from to your proxy; egress is limited to DNS, public HTTP and HTTPS, and the database and SMTP ports, with private ranges and cloud metadata blocked. A full networkPolicy.spec still replaces the presets.
+    - kind: added
+      description: CloudNativePG guide and example values that use the operator-created connection Secret for an in-cluster PostgreSQL database.
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues
