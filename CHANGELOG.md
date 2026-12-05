@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/pen-pal/vaultwarden-helm/compare/chart-v1.0.0...chart-v1.0.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **image:** default to the Alpine Vaultwarden image ([#10](https://github.com/pen-pal/vaultwarden-helm/issues/10)) ([c529081](https://github.com/pen-pal/vaultwarden-helm/commit/c529081de0c7341914058a26bacf7c9a3aa0039d))
+
 ## 1.0.0 (2026-12-04)
 
 
