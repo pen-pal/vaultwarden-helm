@@ -33,10 +33,8 @@ annotations:
     - name: helm-test
       image: docker.io/busybox:1.37.0
   artifacthub.io/changes: |
-    - kind: changed
-      description: The default image is now the Alpine variant of Vaultwarden, which has far fewer known OS vulnerabilities than the Debian image. Set image.tag to the bare version to keep Debian.
-    - kind: security
-      description: Default image scan drops from 587 known vulnerabilities (4 critical) to 40 (none critical).
+    - kind: added
+      description: NetworkPolicy presets. Set networkPolicy.ingress.from to your proxy; egress is limited to DNS, public HTTP and HTTPS, and the database and SMTP ports, with private ranges and cloud metadata blocked. A full networkPolicy.spec still replaces the presets.
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues

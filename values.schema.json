@@ -133,7 +133,17 @@
     "networkPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {"enabled": {"description": "Create a NetworkPolicy for Vaultwarden Pods. Enforcement requires a compatible CNI.", "type": "boolean"}, "spec": {"description": "NetworkPolicy rules. The chart supplies the workload selector. Include policyTypes and allow the proxy and Helm test traffic as appropriate.", "type": "object"}}
+      "properties": {
+        "enabled": {"description": "Create a NetworkPolicy for Vaultwarden Pods. Enforcement requires a compatible CNI.", "type": "boolean"},
+        "ingress": {"type": "object", "additionalProperties": false, "properties": {"from": {"description": "NetworkPolicy peers allowed to reach the http port, such as the ingress controller's namespace. Empty allows any source. The Helm test Pod is always allowed.", "type": "array", "items": {"type": "object"}}}},
+        "egress": {"type": "object", "additionalProperties": false, "properties": {
+          "enabled": {"description": "Restrict outbound traffic. The database and SMTP ports are allowed when those features are configured.", "type": "boolean"},
+          "dns": {"description": "Allow DNS on UDP and TCP port 53.", "type": "boolean"},
+          "web": {"description": "Allow TCP 80 and 443 to public addresses for icons, the push relay and HIBP. Private ranges, link-local addresses and cloud metadata stay blocked.", "type": "boolean"},
+          "extra": {"description": "Additional native NetworkPolicy egress rules, such as an in-cluster service on a non-default port.", "type": "array", "items": {"type": "object"}}
+        }},
+        "spec": {"description": "A complete NetworkPolicy spec that replaces every preset. The chart supplies the workload selector; include policyTypes.", "type": "object"}
+      }
     },
     "serviceAccount": {
       "type": "object",
