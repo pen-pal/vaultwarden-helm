@@ -1,6 +1,45 @@
 {{- if .Values.networkPolicy.enabled }}
-{{- $spec := deepCopy .Values.networkPolicy.spec }}
-{{- if not $spec.policyTypes }}{{- fail "networkPolicy.spec.policyTypes is required when enabled" }}{{- end }}
+{{- $np := .Values.networkPolicy }}
+{{- $spec := deepCopy $np.spec }}
+{{- if $spec }}
+{{- if not $spec.policyTypes }}{{- fail "networkPolicy.spec.policyTypes is required when spec is set" }}{{- end }}
+{{- else }}
+{{- /* Presets: the http port from the configured peers, and outbound traffic by port. */ -}}
+{{- $http := list (dict "port" "http" "protocol" "TCP") }}
+{{- $ingress := dict "ports" $http }}
+{{- $ingressRules := list $ingress }}
+{{- with $np.ingress.from }}
+{{- $_ := set $ingress "from" . }}
+{{- if $.Values.tests.enabled }}
+{{- $test := dict "app.kubernetes.io/name" "vaultwarden-test" "app.kubernetes.io/instance" $.Release.Name }}
+{{- $ingressRules = append $ingressRules (dict "from" (list (dict "podSelector" (dict "matchLabels" $test))) "ports" $http) }}
+{{- end }}
+{{- end }}
+{{- $_ := set $spec "ingress" $ingressRules }}
+{{- $_ := set $spec "policyTypes" (list "Ingress") }}
+{{- if $np.egress.enabled }}
+{{- $egress := list }}
+{{- if $np.egress.dns }}
+{{- $egress = append $egress (dict "ports" (list (dict "port" 53 "protocol" "UDP") (dict "port" 53 "protocol" "TCP"))) }}
+{{- end }}
+{{- if $np.egress.web }}
+{{- /* Public addresses only: blocks private ranges, link-local and cloud metadata. */ -}}
+{{- $v4 := dict "ipBlock" (dict "cidr" "0.0.0.0/0" "except" (list "10.0.0.0/8" "100.64.0.0/10" "169.254.0.0/16" "172.16.0.0/12" "192.168.0.0/16")) }}
+{{- $v6 := dict "ipBlock" (dict "cidr" "::/0" "except" (list "fc00::/7" "fe80::/10")) }}
+{{- $egress = append $egress (dict "to" (list $v4 $v6) "ports" (list (dict "port" 80 "protocol" "TCP") (dict "port" 443 "protocol" "TCP"))) }}
+{{- end }}
+{{- $dbPort := get (dict "postgresql" 5432 "mysql" 3306) .Values.database.type }}
+{{- if $dbPort }}
+{{- $egress = append $egress (dict "ports" (list (dict "port" $dbPort "protocol" "TCP"))) }}
+{{- end }}
+{{- if .Values.smtp.enabled }}
+{{- $smtpPort := .Values.smtp.port | default (get (dict "starttls" 587 "force_tls" 465 "off" 25) (toString .Values.smtp.security)) }}
+{{- $egress = append $egress (dict "ports" (list (dict "port" (int $smtpPort) "protocol" "TCP"))) }}
+{{- end }}
+{{- $_ := set $spec "egress" (concat $egress $np.egress.extra) }}
+{{- $_ := set $spec "policyTypes" (list "Ingress" "Egress") }}
+{{- end }}
+{{- end }}
 {{- $_ := set $spec "podSelector" (dict "matchLabels" (include "vaultwarden.selectorLabels" . | fromYaml)) }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
