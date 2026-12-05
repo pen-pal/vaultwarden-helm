@@ -39,7 +39,7 @@ spec:
           {{- if .Values.image.digest }}
           image: {{ printf "%s@%s" .Values.image.repository .Values.image.digest | quote }}
           {{- else }}
-          image: {{ printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) | quote }}
+          image: {{ printf "%s:%s" .Values.image.repository (.Values.image.tag | default (printf "%s-alpine" .Chart.AppVersion)) | quote }}
           {{- end }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:

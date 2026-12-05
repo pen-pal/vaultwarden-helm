@@ -29,18 +29,14 @@ annotations:
     url: https://pen-pal.github.io/vaultwarden-helm/helm-signing-key.asc
   artifacthub.io/images: |
     - name: vaultwarden
-      image: docker.io/vaultwarden/server:1.37.5
+      image: docker.io/vaultwarden/server:1.37.5-alpine
     - name: helm-test
       image: docker.io/busybox:1.37.0
   artifacthub.io/changes: |
-    - kind: added
-      description: First stable release, signed with Helm provenance and published to GHCR with a cosign signature.
-    - kind: added
-      description: README parameters reference generated from the values schema, with warnings on risky settings.
-    - kind: added
-      description: Documented Secret keys, uninstall behavior and upgrade notes.
-    - kind: added
-      description: Container images listed for Artifact Hub security scanning.
+    - kind: changed
+      description: The default image is now the Alpine variant of Vaultwarden, which has far fewer known OS vulnerabilities than the Debian image. Set image.tag to the bare version to keep Debian.
+    - kind: security
+      description: Default image scan drops from 587 known vulnerabilities (4 critical) to 40 (none critical).
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues

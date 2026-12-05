@@ -38,7 +38,7 @@ end
 chart = YAML.safe_load_file(File.join(CHART, "Chart.yaml"))
 values = YAML.safe_load_file(File.join(CHART, "values.yaml"))
 listed = YAML.safe_load(chart.dig("annotations", "artifacthub.io/images")).map { |entry| entry.fetch("image") }
-expected = ["#{values.dig("image", "repository")}:#{chart.fetch("appVersion")}", values.dig("tests", "image")]
+expected = ["#{values.dig("image", "repository")}:#{chart.fetch("appVersion")}-alpine", values.dig("tests", "image")]
 assert(listed == expected, "artifacthub.io/images #{listed} must match #{expected}")
 
 %w[1.35.11 1.36.7 1.37.3].each do |version|

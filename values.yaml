@@ -6,7 +6,7 @@ commonLabels: {}
 replicaCount: 1
 image:
   repository: docker.io/vaultwarden/server
-  tag: "" # Empty uses Chart.appVersion.
+  tag: "" # Empty uses <Chart.appVersion>-alpine. Set the bare version for Debian.
   digest: "" # Optional sha256:... digest takes precedence over tag.
   pullPolicy: IfNotPresent
 imagePullSecrets: [] # Native [{name: registry-secret}].

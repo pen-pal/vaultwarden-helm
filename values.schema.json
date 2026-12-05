@@ -14,7 +14,7 @@
       "required": ["repository", "pullPolicy"],
       "properties": {
         "repository": {"description": "Container registry and repository for Vaultwarden.", "type": "string", "minLength": 1},
-        "tag": {"description": "Vaultwarden image tag. Leave empty to use the chart application version. Pin a tag when migrating an existing installation.", "type": "string"},
+        "tag": {"description": "Vaultwarden image tag. Leave empty to use the Alpine image for the chart application version (`<appVersion>-alpine`), which carries far fewer OS packages than the Debian image. Set the bare version, such as `1.37.5`, for the Debian image. Pin a tag when migrating an existing installation.", "type": "string"},
         "digest": {"description": "Optional SHA-256 image digest. A digest takes precedence over the image tag.", "type": "string", "pattern": "^(sha256:[a-fA-F0-9]{64})?$"},
         "pullPolicy": {"description": "When Kubernetes should pull the Vaultwarden image.", "enum": ["Always", "IfNotPresent", "Never"]}
       }
