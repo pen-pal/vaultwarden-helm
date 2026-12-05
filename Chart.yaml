@@ -33,10 +33,10 @@ annotations:
     - name: helm-test
       image: docker.io/busybox:1.37.0
   artifacthub.io/changes: |
-    - kind: added
-      description: initContainers value, including native sidecars with restartPolicy Always.
-    - kind: added
-      description: Litestream example and guide for continuous SQLite backup to S3 with automatic restore onto an empty volume.
+    - kind: changed
+      description: Migration guide covers the Alpine default, signups that Guerzon and Gissilabs enable by default, SMTP and ingress keys, and next steps after the cutover. The drill was re-run on 1.2.0, moving a Gissilabs vault from Debian 1.37.2 to Alpine 1.37.5.
+    - kind: changed
+      description: README and site feature lists include database support, NetworkPolicy presets and Litestream backups.
   artifacthub.io/links: |
     - name: support
       url: https://github.com/pen-pal/vaultwarden-helm/issues

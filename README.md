@@ -43,10 +43,12 @@ kubectl --namespace vaultwarden port-forward svc/vaultwarden 8080:80   # then op
 
 ## ✨ Features
 
-- 🔒 **Secure defaults:** non-root, read-only root filesystem, all capabilities dropped, `RuntimeDefault` seccomp, no service-account token, public signups disabled. Passes the Kubernetes `restricted` Pod Security Standard.
-- 💾 **Data you keep:** SQLite on a PVC that survives `helm uninstall`, a `Recreate` rollout so only one Pod ever writes to it, and support for reattaching an existing claim.
-- 🔑 **Credentials stay in Secrets:** external PostgreSQL or MySQL/MariaDB, SMTP and the admin token are read from existing Kubernetes Secrets. The chart never puts credentials in values.
-- 🌐 **HTTPS your way:** a standard Ingress or a Gateway API `HTTPRoute`, plus an optional NetworkPolicy.
+- 🔒 **Secure defaults:** the Alpine image, with far fewer known OS vulnerabilities than Debian, non-root, read-only root filesystem, all capabilities dropped, `RuntimeDefault` seccomp, no service-account token, public signups disabled. Passes the Kubernetes `restricted` Pod Security Standard.
+- 💾 **Data you keep:** SQLite on a PVC that survives `helm uninstall`, a `Recreate` rollout so only one Pod ever writes to it, support for reattaching an existing claim, and optional continuous backup to S3 with a [Litestream](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md#continuous-backup-with-litestream) sidecar.
+- 🗄️ **Every Vaultwarden database:** SQLite, PostgreSQL and MySQL/MariaDB, each tested on a cluster, with a [database guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md) covering verified TLS and operators such as CloudNativePG and mariadb-operator.
+- 🔑 **Credentials stay in Secrets:** the database URL, SMTP and the admin token are read from existing Kubernetes Secrets. The chart never puts credentials in values.
+- 🌐 **HTTPS your way:** a standard Ingress or a Gateway API `HTTPRoute`.
+- 🧱 **NetworkPolicy presets:** allow only your proxy in, and only DNS, public web, the database and SMTP out, with private ranges and cloud metadata blocked.
 - ✅ **Validated values:** a JSON schema rejects typos and unsafe combinations before anything reaches the cluster.
 - ✍️ **Verifiable releases:** signed Helm provenance and cosign-signed OCI artifacts, built by pinned, scanned CI.
 - 🚚 **Tested migrations:** documented cutover from the Guerzon and Gissilabs charts with a rollback path.
