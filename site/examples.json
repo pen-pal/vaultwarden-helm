@@ -35,6 +35,13 @@
     "changes": "Replace the claim, Secret names, relay hostname, and sender. The default keys are DATABASE_URL, SMTP_USERNAME, SMTP_PASSWORD, and ADMIN_TOKEN. Remove the smtp or adminToken block if you do not need it."
   },
   {
+    "file": "cloudnativepg.values.yaml",
+    "title": "PostgreSQL with CloudNativePG",
+    "description": "Read the database URL from the Secret a CloudNativePG cluster creates. The operator handles replicas, failover and backups.",
+    "prerequisites": "The CloudNativePG operator and a Ready Cluster named vaultwarden-db in the release namespace. See the CloudNativePG section of the configuration guide.",
+    "changes": "If the cluster has another name, set database.existingSecret to <cluster name>-app."
+  },
+  {
     "file": "restricted-network.values.yaml",
     "title": "Restrict ingress to Vaultwarden",
     "description": "Allow incoming traffic from the proxy namespace and the Helm test Pod. Leave outbound traffic unrestricted.",
