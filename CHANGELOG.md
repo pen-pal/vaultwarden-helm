@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/pen-pal/vaultwarden-helm/compare/chart-v1.0.1...chart-v1.1.0) (2026-12-05)
+
+
+### Features
+
+* **networkpolicy:** add ingress and egress presets ([#12](https://github.com/pen-pal/vaultwarden-helm/issues/12)) ([adf3511](https://github.com/pen-pal/vaultwarden-helm/commit/adf3511fe78d4a8f871402fb9a395148feb1e321))
+
+
+### Documentation
+
+* **cloudnativepg:** add a CloudNativePG guide and example ([#13](https://github.com/pen-pal/vaultwarden-helm/issues/13)) ([f31f745](https://github.com/pen-pal/vaultwarden-helm/commit/f31f745f43c34ab4274a001815e536ddea94730f))
+
 ## [1.0.1](https://github.com/pen-pal/vaultwarden-helm/compare/chart-v1.0.0...chart-v1.0.1) (2026-12-05)
 
 
