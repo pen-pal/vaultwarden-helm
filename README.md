@@ -69,7 +69,7 @@ helm repo add vaultwarden-chart https://pen-pal.github.io/vaultwarden-helm/
 helm repo update vaultwarden-chart
 
 helm upgrade --install vaultwarden vaultwarden-chart/vaultwarden-helm \
-  --version 1.0.1 \
+  --version 1.1.0 \
   --namespace vaultwarden --create-namespace \
   -f vaultwarden.values.yaml --wait --timeout 5m
 
@@ -86,7 +86,7 @@ Every release is also published to GHCR, so no repository needs to be added:
 
 ```sh
 helm upgrade --install vaultwarden oci://ghcr.io/pen-pal/charts/vaultwarden-helm \
-  --version 1.0.1 --namespace vaultwarden --create-namespace --wait --timeout 5m
+  --version 1.1.0 --namespace vaultwarden --create-namespace --wait --timeout 5m
 ```
 
 ### Create the first account
@@ -106,13 +106,13 @@ Every chart archive is signed. Compare the key fingerprint with `BB3DACD8392CCF5
 curl -fsSLo helm-signing-key.asc https://pen-pal.github.io/vaultwarden-helm/helm-signing-key.asc
 gpg --show-keys --fingerprint helm-signing-key.asc
 gpg --dearmor --output vaultwarden-helm.gpg helm-signing-key.asc
-helm pull vaultwarden-chart/vaultwarden-helm --version 1.0.1 --verify --keyring ./vaultwarden-helm.gpg
+helm pull vaultwarden-chart/vaultwarden-helm --version 1.1.0 --verify --keyring ./vaultwarden-helm.gpg
 ```
 
 OCI artifacts are signed with keyless cosign by the release workflow. Verify with cosign v3 or later; v2 cannot read the signature format and reports `no signatures found`:
 
 ```sh
-cosign verify ghcr.io/pen-pal/charts/vaultwarden-helm:1.0.1 \
+cosign verify ghcr.io/pen-pal/charts/vaultwarden-helm:1.1.0 \
   --certificate-identity-regexp '^https://github.com/pen-pal/vaultwarden-helm/\.github/workflows/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
