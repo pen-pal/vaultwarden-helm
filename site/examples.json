@@ -28,6 +28,13 @@
     "changes": "Replace vaultwarden-data with the claim name. Read the migration guide before switching an existing vault."
   },
   {
+    "file": "litestream.values.yaml",
+    "title": "Continuous SQLite backup with Litestream",
+    "description": "Stream every SQLite change to S3-compatible storage with a native sidecar, and restore the latest copy automatically when /data is empty.",
+    "prerequisites": "An S3 bucket, a litestream-s3 Secret with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, and Kubernetes 1.29 or later.",
+    "changes": "Replace the bucket and endpoint in both replica URLs, or drop ?endpoint= for AWS S3. Keep backing up /data for attachments and the signing key."
+  },
+  {
     "file": "external-postgresql.values.yaml",
     "title": "External PostgreSQL with SMTP and admin access",
     "description": "Use a Secret-backed database URL and SMTP credentials while keeping vault files on a separate existing PVC.",

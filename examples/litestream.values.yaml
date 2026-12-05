@@ -1,0 +1,25 @@
+# Stream SQLite changes to S3-compatible storage with Litestream and restore
+# them automatically when /data is empty. The litestream-s3 Secret holds
+# AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY; replace the replica URL. Drop
+# ?endpoint=... for AWS S3. Requires Kubernetes native sidecars (1.29+).
+initContainers:
+  - name: litestream-restore
+    image: docker.io/litestream/litestream:0.5.19
+    args: [restore, -if-db-not-exists, -if-replica-exists, -o, /data/db.sqlite3,
+      "s3://vaultwarden-backups/db?endpoint=https://s3.example.com"]
+    envFrom: [{secretRef: {name: litestream-s3}}]
+    volumeMounts: [{name: data, mountPath: /data}]
+    securityContext: &litestream
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: {drop: [ALL]}
+  - name: litestream
+    image: docker.io/litestream/litestream:0.5.19
+    restartPolicy: Always
+    args: [replicate, /data/db.sqlite3, "s3://vaultwarden-backups/db?endpoint=https://s3.example.com"]
+    envFrom: [{secretRef: {name: litestream-s3}}]
+    volumeMounts: [{name: data, mountPath: /data}]
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {memory: 128Mi}
+    securityContext: *litestream

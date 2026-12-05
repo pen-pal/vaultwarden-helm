@@ -46,6 +46,9 @@ env: {}
 # Use native Kubernetes references to consume additional Secret or ConfigMap keys.
 extraEnv: []
 envFrom: []
+# Native init containers. Add restartPolicy: Always for a sidecar that runs
+# beside Vaultwarden, such as Litestream. Mount the chart's volume named data.
+initContainers: []
 extraVolumes: []
 extraVolumeMounts: []
 

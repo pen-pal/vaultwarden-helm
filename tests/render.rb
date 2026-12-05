@@ -80,6 +80,11 @@ assert(listed == expected, "artifacthub.io/images #{listed} must match #{expecte
   assert(verify_pod(document).dig("ROCKET_ADDRESS", "value") == "::", "IPv6 bind address was lost")
   documents.concat(document)
 
+sidecar = render(version, "-f", File.join(CHART, "examples", "litestream.values.yaml"))
+init = sidecar.find { |doc| doc["kind"] == "Deployment" }.dig("spec", "template", "spec", "initContainers")
+assert(init.map { |c| [c["name"], c["restartPolicy"]] } == [["litestream-restore", nil], ["litestream", "Always"]], "Litestream restore and sidecar order changed")
+assert(init.all? { |c| c["volumeMounts"].any? { |m| m["name"] == "data" } }, "Litestream must mount the data volume")
+
   policy = render(version, "-f", File.join(CHART, "examples", "restricted-network.values.yaml"),
     "--set", "database.type=postgresql,database.existingSecret=db,smtp.enabled=true,smtp.host=mail,smtp.from=a@b.c,smtp.security=force_tls")
   spec = policy.find { |doc| doc["kind"] == "NetworkPolicy" }.fetch("spec")

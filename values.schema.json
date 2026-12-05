@@ -76,6 +76,7 @@
       "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}}}
     },
     "envFrom": {"description": "Native Kubernetes envFrom entries that import variables from existing Secrets or ConfigMaps.", "$ref": "#/definitions/objects"},
+    "initContainers": {"description": "Native init containers. Set restartPolicy: Always on one to run it as a sidecar for the Pod's lifetime, such as Litestream replicating SQLite. The chart's data volume is named data.", "$ref": "#/definitions/objects"},
     "extraVolumes": {"description": "Additional Kubernetes volumes for configuration, certificates, or CSI Secret mounts.", "$ref": "#/definitions/objects"},
     "extraVolumeMounts": {"description": "Additional Vaultwarden container mounts. Give volumes and mount paths unique names.", "$ref": "#/definitions/objects"},
     "persistence": {
