@@ -26,7 +26,7 @@ spec:
       {{- with .Values.priorityClassName }}
       priorityClassName: {{ . | quote }}
       {{- end }}
-      {{- range $field := list "imagePullSecrets" "nodeSelector" "tolerations" "affinity" }}
+      {{- range $field := list "imagePullSecrets" "nodeSelector" "tolerations" "affinity" "initContainers" }}
       {{- with get $.Values $field }}
       {{ $field }}: {{- toYaml . | nindent 8 }}
       {{- end }}

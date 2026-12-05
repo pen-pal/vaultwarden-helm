@@ -173,6 +173,7 @@ Each file is a small override of the chart defaults. Combine one routing example
 | [HTTPS via Ingress](https://pen-pal.github.io/vaultwarden-helm/examples/ingress.values.yaml) | Route a public hostname to the chart Service. | Ingress controller, IngressClass, DNS, and a TLS Secret or upstream TLS |
 | [HTTPS via Gateway API](https://pen-pal.github.io/vaultwarden-helm/examples/gateway.values.yaml) | Attach the Service to an existing HTTPS Gateway. | Gateway API CRDs, a controller, and a listener that accepts routes from the release namespace |
 | [Existing data claim](https://pen-pal.github.io/vaultwarden-helm/examples/existing-pvc.values.yaml) | Reattach a writable PVC for a reinstall or migration. | Bound PVC in the release namespace |
+| [Litestream backups](https://pen-pal.github.io/vaultwarden-helm/examples/litestream.values.yaml) | Stream SQLite to S3 with a native sidecar and restore it onto an empty volume. | An S3 bucket, a `litestream-s3` credentials Secret, Kubernetes 1.29+ |
 | [PostgreSQL, SMTP and admin](https://pen-pal.github.io/vaultwarden-helm/examples/external-postgresql.values.yaml) | Secret-backed database URL, authenticated mail and an admin token. | External services, a data PVC and the [Secrets](#-existing-secrets) |
 | [CloudNativePG](https://pen-pal.github.io/vaultwarden-helm/examples/cloudnativepg.values.yaml) | Use the connection Secret of an in-cluster [CloudNativePG](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md#postgresql-with-cloudnativepg) database. | The CloudNativePG operator and a Ready `Cluster` named `vaultwarden-db` |
 | [MySQL or MariaDB](https://pen-pal.github.io/vaultwarden-helm/examples/mysql.values.yaml) | Connect to MySQL or MariaDB over verified TLS with a mounted CA. | A `utf8mb4` database, the URL Secret and the CA Secret, as in the [database guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md#mysql-and-mariadb) |
@@ -356,11 +357,18 @@ Every value the chart accepts, generated from `values.yaml` and `values.schema.j
 | `tests.enabled` | `true` | boolean | Render a Helm test that checks the Vaultwarden Service health endpoint from inside the cluster. |
 | `tests.image` | `"docker.io/busybox:1.37.0"` | string | Image for the Helm test Pod. It must provide wget on its executable search path. |
 
+### Other settings
+
+| Key | Default | Type | Description |
+| --- | --- | --- | --- |
+| `initContainers` | `[]` | array | Native init containers. Set restartPolicy: Always on one to run it as a sidecar for the Pod's lifetime, such as Litestream replicating SQLite. The chart's data volume is named data. |
+
 <!-- values:end -->
 
 ## 💾 Backup and recovery
 
 - **SQLite:** run `kubectl --namespace vaultwarden exec deployment/vaultwarden -- /vaultwarden backup`, then copy the new `db_*.sqlite3` file and the rest of `/data` off the PVC.
+- **Continuous SQLite backup:** run [Litestream](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md#continuous-backup-with-litestream) as a sidecar to stream the database to S3 and restore it automatically onto an empty volume. It replicates only the database, so keep backing up `/data` as well.
 - **External database:** use the database's native backup tooling, and still back up `/data` for attachments, Sends and keys.
 - **Restore test:** restore to separate storage and start a throwaway release on it before relying on the backup. [Upstream backup guide](https://github.com/dani-garcia/vaultwarden/wiki/Backing-up-your-vault)
 - **Moving from another chart or host:** follow the [migration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md). Stop the old workload before attaching its claim, and keep the old release for rollback.

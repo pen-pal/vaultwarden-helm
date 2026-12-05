@@ -48,6 +48,19 @@ The default needs no configuration: the database is `/data/db.sqlite3` on the ch
 - **Storage:** use block storage (`ReadWriteOnce`). SQLite's write-ahead log needs file locking and shared memory that network file systems such as NFS or SMB do not provide reliably. If `/data` must live on one, set `env.ENABLE_DB_WAL: "false"` before the first start, following [upstream's notes](https://github.com/dani-garcia/vaultwarden/wiki/Running-without-WAL-enabled).
 - **Backup:** run `kubectl --namespace vaultwarden exec deployment/vaultwarden -- /vaultwarden backup`. It writes a consistent copy next to the database in `/data`; copy that and the rest of `/data` off the cluster. See [Backup and recovery](README.md#-backup-and-recovery).
 
+### Continuous backup with Litestream
+
+[Litestream](https://litestream.io/) runs beside Vaultwarden, streams every SQLite change to S3-compatible storage within seconds, and restores the database automatically when `/data` is empty. The [Litestream example](https://pen-pal.github.io/vaultwarden-helm/examples/litestream.values.yaml) adds it through `initContainers`:
+
+1. `litestream-restore` runs first. On an empty volume it restores the latest replica; with an existing database, or no replica yet, it does nothing.
+2. `litestream` has `restartPolicy: Always`, so it runs as a native sidecar for the Pod's lifetime, starts before Vaultwarden and stops after it.
+
+Create a bucket and a Secret named `litestream-s3` with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (and `AWS_REGION` if your provider needs it), then replace the replica URL in the example. Keep `?endpoint=https://...` for other S3-compatible services and drop it for AWS S3. With `networkPolicy` presets, egress to public HTTPS endpoints is already allowed; add a `networkPolicy.egress.extra` rule for an in-cluster or private object store.
+
+- **Point-in-time restore:** scale the Deployment to zero, then run `litestream restore -timestamp 2026-01-01T00:00:00Z -o /data/db.sqlite3 REPLICA_URL` in a Pod that mounts the claim, after moving the current database files aside.
+- **What it does not cover:** only the database is replicated. Attachments, Sends, icon caches and `rsa_key.pem` stay on the PVC, so keep backing up the volume too. Restoring the database alone keeps every vault item, but users must log in again and attachments are missing.
+- **Requirements:** keep WAL enabled (the default), run one replica (the chart's only mode), and use Kubernetes 1.29 or later for native sidecars.
+
 ## PostgreSQL
 
 Create a database owned by a dedicated user:
