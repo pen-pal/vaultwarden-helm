@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/pen-pal/vaultwarden-helm/compare/chart-v1.1.0...chart-v1.2.0) (2026-12-05)
+
+
+### Features
+
+* **helm:** add initContainers with a Litestream backup example ([#17](https://github.com/pen-pal/vaultwarden-helm/issues/17)) ([52601e7](https://github.com/pen-pal/vaultwarden-helm/commit/52601e7250fa6662e02efb605ef1c1e24659e333))
+
+
+### Documentation
+
+* **readme:** show network flows, ports and policy settings in the architecture diagram ([#19](https://github.com/pen-pal/vaultwarden-helm/issues/19)) ([1c82323](https://github.com/pen-pal/vaultwarden-helm/commit/1c82323fa67ade352b11d970b14c6ed27a47929a))
+
 ## [1.1.0](https://github.com/pen-pal/vaultwarden-helm/compare/chart-v1.0.1...chart-v1.1.0) (2026-12-05)
 
 
