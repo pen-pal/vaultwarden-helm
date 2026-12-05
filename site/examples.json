@@ -38,8 +38,15 @@
     "file": "cloudnativepg.values.yaml",
     "title": "PostgreSQL with CloudNativePG",
     "description": "Read the database URL from the Secret a CloudNativePG cluster creates. The operator handles replicas, failover and backups.",
-    "prerequisites": "The CloudNativePG operator and a Ready Cluster named vaultwarden-db in the release namespace. See the CloudNativePG section of the configuration guide.",
+    "prerequisites": "The CloudNativePG operator and a Ready Cluster named vaultwarden-db in the release namespace. See the CloudNativePG section of the database guide.",
     "changes": "If the cluster has another name, set database.existingSecret to <cluster name>-app."
+  },
+  {
+    "file": "mysql.values.yaml",
+    "title": "MySQL or MariaDB over TLS",
+    "description": "Read a mysql:// URL from a Secret and mount the server's CA so Vaultwarden can verify it.",
+    "prerequisites": "A utf8mb4 database and user, a Secret with DATABASE_URL, and a Secret with the server's CA as ca.pem. MariaDB 11.4 or later needs no CA.",
+    "changes": "Point the URL at your server and percent-encode reserved characters in the password. Remove the volume settings for MariaDB 11.4 or later."
   },
   {
     "file": "restricted-network.values.yaml",

@@ -23,6 +23,7 @@
   <a href="https://pen-pal.github.io/vaultwarden-helm/">🌐 Website</a> ·
   <a href="https://pen-pal.github.io/vaultwarden-helm/values.html">🔎 Searchable values</a> ·
   <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md">⚙️ Configuration guide</a> ·
+  <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md">🗄️ Database guide</a> ·
   <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/MIGRATING.md">🚚 Migration guide</a> ·
   <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/CHANGELOG.md">📝 Changelog</a>
 </p>
@@ -173,7 +174,8 @@ Each file is a small override of the chart defaults. Combine one routing example
 | [HTTPS via Gateway API](https://pen-pal.github.io/vaultwarden-helm/examples/gateway.values.yaml) | Attach the Service to an existing HTTPS Gateway. | Gateway API CRDs, a controller, and a listener that accepts routes from the release namespace |
 | [Existing data claim](https://pen-pal.github.io/vaultwarden-helm/examples/existing-pvc.values.yaml) | Reattach a writable PVC for a reinstall or migration. | Bound PVC in the release namespace |
 | [PostgreSQL, SMTP and admin](https://pen-pal.github.io/vaultwarden-helm/examples/external-postgresql.values.yaml) | Secret-backed database URL, authenticated mail and an admin token. | External services, a data PVC and the [Secrets](#-existing-secrets) |
-| [CloudNativePG](https://pen-pal.github.io/vaultwarden-helm/examples/cloudnativepg.values.yaml) | Use the connection Secret of an in-cluster [CloudNativePG](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md#postgresql-with-cloudnativepg) database. | The CloudNativePG operator and a Ready `Cluster` named `vaultwarden-db` |
+| [CloudNativePG](https://pen-pal.github.io/vaultwarden-helm/examples/cloudnativepg.values.yaml) | Use the connection Secret of an in-cluster [CloudNativePG](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md#postgresql-with-cloudnativepg) database. | The CloudNativePG operator and a Ready `Cluster` named `vaultwarden-db` |
+| [MySQL or MariaDB](https://pen-pal.github.io/vaultwarden-helm/examples/mysql.values.yaml) | Connect to MySQL or MariaDB over verified TLS with a mounted CA. | A `utf8mb4` database, the URL Secret and the CA Secret, as in the [database guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md#mysql-and-mariadb) |
 | [NetworkPolicy](https://pen-pal.github.io/vaultwarden-helm/examples/restricted-network.values.yaml) | Allow ingress only from your proxy; limit egress to DNS, public web, the database and SMTP. | A CNI that enforces policy |
 | [Platform-assigned UID](https://pen-pal.github.io/vaultwarden-helm/examples/platform-uid.values.yaml) | Let an admission policy such as OpenShift's assign the Pod identity. | Storage writable by the assigned identity |
 
@@ -236,7 +238,7 @@ Use `env` for other non-sensitive [upstream settings](https://github.com/dani-ga
 - Switching `database.type` does not migrate existing records.
 - On clusters that assign UIDs, use the platform UID example. For IPv6-only Pods, set `vaultwarden.bindAddress: "::"` and the Service IP families.
 
-The [configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md) has complete HTTPS, existing-PVC, PostgreSQL and SMTP walkthroughs.
+The [configuration guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/CONFIGURATION.md) has complete HTTPS, existing-PVC, PostgreSQL and SMTP walkthroughs. The [database guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md) covers SQLite, PostgreSQL and MySQL/MariaDB, including TLS and operators.
 
 ## 📖 Parameters
 
