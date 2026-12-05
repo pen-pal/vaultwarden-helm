@@ -36,10 +36,10 @@
   },
   {
     "file": "restricted-network.values.yaml",
-    "title": "Restrict ingress to Vaultwarden",
-    "description": "Allow incoming traffic from the proxy namespace and the Helm test Pod. Leave outbound traffic unrestricted.",
+    "title": "Restrict Vaultwarden network traffic",
+    "description": "Allow incoming traffic only from the proxy namespace and the Helm test Pod. Limit outbound traffic to DNS, public HTTP and HTTPS, and the database and SMTP ports, with private ranges and cloud metadata blocked.",
     "prerequisites": "A CNI that enforces NetworkPolicy and the namespace of the ingress controller or Gateway.",
-    "changes": "Replace gateway-system with the namespace where your proxy Pods run. Confirm your ingress controller can reach Vaultwarden after applying the policy."
+    "changes": "Replace gateway-system with the namespace where your proxy Pods run. Add networkPolicy.egress.extra rules for services on other ports, such as a database on a non-default port."
   },
   {
     "file": "platform-uid.values.yaml",
