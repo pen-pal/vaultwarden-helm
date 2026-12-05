@@ -1,0 +1,8 @@
+# Store the vault database in a CloudNativePG cluster named vaultwarden-db in
+# the release namespace. The operator writes its connection URL to the
+# vaultwarden-db-app Secret under the uri key. /data keeps its PVC for
+# attachments, Sends and the signing key.
+database:
+  type: postgresql
+  existingSecret: vaultwarden-db-app
+  key: uri
