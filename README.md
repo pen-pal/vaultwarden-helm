@@ -132,6 +132,10 @@ helm uninstall vaultwarden --namespace vaultwarden
 2. Read the [chart changelog](https://github.com/pen-pal/vaultwarden-helm/blob/main/CHANGELOG.md), the notes below and the [upstream release notes](https://github.com/dani-garcia/vaultwarden/releases).
 3. Run `helm upgrade` with your values file and an explicit `--version`. The Deployment uses `Recreate`, so expect a short interruption.
 
+### To 1.0.1
+
+When `image.tag` is empty, the chart now runs the Alpine image (`1.37.5-alpine`) instead of the Debian one. It is the same Vaultwarden build, and the data in `/data` and the database work unchanged, but it carries far fewer OS packages with known vulnerabilities. To stay on Debian, set `image.tag` to the bare version, such as `1.37.5`. A pinned `image.tag` is not affected.
+
 ### To 1.0.0
 
 1.0.0 is the first stable release. Earlier 0.x pre-releases were withdrawn and are no longer served. If you installed one, run `helm upgrade` to 1.0.0 with the same release name, namespace and values; resource names, selectors and the PVC are unchanged.
@@ -223,7 +227,7 @@ The settings most installs change:
 | `persistence.size` | `5Gi` | Size of a chart-created claim. Set `persistence.existingClaim` to reuse a PVC. |
 | `ingress.enabled` / `httpRoute.enabled` | `false` | Publish the service over HTTPS. |
 | `smtp.enabled` | `false` | Send invitation and verification email through a relay. |
-| `image.tag` | Chart `appVersion` | Pin an upstream release when migrating or testing an upgrade. |
+| `image.tag` | `<appVersion>-alpine` | Pin an upstream release when migrating or testing an upgrade. Set the bare version, such as `1.37.5`, for the Debian image. |
 
 Use `env` for other non-sensitive [upstream settings](https://github.com/dani-garcia/vaultwarden/blob/main/.env.template), `extraEnv` or `envFrom` for more Secrets, and `extraVolumes` with `extraVolumeMounts` for files. Settings saved in the admin UI override Helm-provided values.
 
@@ -248,7 +252,7 @@ Every value the chart accepts, generated from `values.yaml` and `values.schema.j
 | `commonLabels` | `{}` | object | Additional labels for the resources rendered by this chart. |
 | `replicaCount` | `1` | integer | Number of Vaultwarden Pods. Keep one replica for normal operation or use zero for offline maintenance. |
 | `image.repository` | `"docker.io/vaultwarden/server"` | string | Container registry and repository for Vaultwarden. |
-| `image.tag` | `""` | string | Vaultwarden image tag. Leave empty to use the chart application version. Pin a tag when migrating an existing installation. |
+| `image.tag` | `""` | string | Vaultwarden image tag. Leave empty to use the Alpine image for the chart application version (`<appVersion>-alpine`), which carries far fewer OS packages than the Debian image. Set the bare version, such as `1.37.5`, for the Debian image. Pin a tag when migrating an existing installation. |
 | `image.digest` | `""` | string | Optional SHA-256 image digest. A digest takes precedence over the image tag. |
 | `image.pullPolicy` | `"IfNotPresent"` | "Always" / "IfNotPresent" / "Never" | When Kubernetes should pull the Vaultwarden image. |
 | `imagePullSecrets` | `[]` | array | Names of existing image registry Secrets in the release namespace, supplied as Kubernetes local object references. |
