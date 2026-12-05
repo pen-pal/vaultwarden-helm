@@ -144,24 +144,59 @@ When `image.tag` is empty, the chart now runs the Alpine image (`1.37.5-alpine`)
 ## 🧱 Architecture
 
 ```mermaid
-flowchart TD
-    Client["Browser or Bitwarden client"]
-    Route["Ingress or Gateway API HTTPRoute"]
-    Service["ClusterIP Service · port 80"]
-    Pod["Vaultwarden Pod · port 8080"]
-    Data[("Retained PVC · /data")]
-    Database[("External PostgreSQL or MySQL/MariaDB")]
-    Secrets[["Existing Secrets: database URL, admin token, SMTP"]]
+flowchart TB
+    Users(["Browsers and Bitwarden clients"])
 
-    Client -->|HTTPS| Route
-    Route --> Service
-    Service --> Pod
-    Pod -->|Mounts| Data
-    Pod -. Optional .-> Database
-    Secrets -. Optional, as environment variables .-> Pod
+    subgraph Cluster["Kubernetes cluster"]
+        Proxy["Ingress controller or Gateway"]
+        subgraph VWNS["Release namespace"]
+            Test["Helm test Pod"]
+            Service["Service · ClusterIP 80"]
+            Secrets[["Existing Secrets<br/>DB URL · admin token · SMTP"]]
+            subgraph Pod["Vaultwarden Pod · uid 1000 · read-only root"]
+                VW["Vaultwarden · 8080"]
+                LS["Litestream sidecar"]
+            end
+            PVC[("Retained PVC /data<br/>SQLite · attachments · Sends · rsa_key.pem")]
+            OpDB[("CloudNativePG or mariadb-operator")]
+        end
+        DNS["CoreDNS · 53"]
+    end
+
+    subgraph Outside["Outside the cluster"]
+        S3[("S3-compatible storage")]
+        Web["Push relay · icons · HIBP"]
+        SMTP["SMTP relay"]
+        ExtDB[("Managed PostgreSQL<br/>or MySQL/MariaDB")]
+    end
+
+    Users -->|HTTPS| Proxy
+    Proxy -->|"80 · ingress.from"| Service
+    Test -.->|"/alive"| Service
+    Service -->|8080| VW
+    Secrets -.-> VW
+    LS --- PVC
+    VW --- PVC
+    VW -.->|"5432 · 3306"| OpDB
+    VW -.->|"5432 · 3306"| ExtDB
+    VW -.->|"587 · 465 · 25"| SMTP
+    VW -.->|"443 · 80 · egress.web"| Web
+    LS -.->|443| S3
+    VW -->|"53 · egress.dns"| DNS
+
+    classDef app fill:#175DDC,stroke:#0B3B91,color:#fff
+    classDef data fill:#2E7D32,stroke:#1B5E20,color:#fff
+    classDef optional fill:#ECEFF1,stroke:#607D8B,color:#263238,stroke-dasharray:4 3
+    classDef ext fill:#FFF3E0,stroke:#EF6C00,color:#3E2723
+    class VW,Service,Proxy app
+    class PVC,Secrets data
+    class LS,OpDB,Test optional
+    class Users,Web,SMTP,S3,ExtDB ext
 ```
 
-Solid lines are always present once you enable HTTPS routing; dashed lines are optional. The default install skips the route and uses port forwarding. With an external database, the PVC still holds attachments, Sends and signing keys, so keep it with every backend.
+- **Solid lines** exist in every install with HTTPS routing; **dashed lines** and grey nodes are optional. The default install skips the route and uses port forwarding.
+- **Labels** give the port and, when [`networkPolicy`](#-configuration) presets are enabled, the setting that allows the flow. The database and SMTP ports open automatically when those features are configured, and `egress.web` reaches public addresses only.
+- **The PVC stays** with every backend: it holds attachments, Sends and the `rsa_key.pem` signing key, plus the database when you use SQLite. See the [database guide](https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md).
 
 ## 🧩 Examples
 
