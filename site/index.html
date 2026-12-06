@@ -46,9 +46,11 @@
       <h2 id="features-title">Why this chart</h2>
       <ul class="features">
         <li><strong>Secure defaults.</strong> Non-root, read-only root filesystem, no capabilities, no service-account token, and public signups off. Meets the <code>restricted</code> Pod Security Standard.</li>
-        <li><strong>Data you keep.</strong> SQLite on a PVC retained across <code>helm uninstall</code>, with a <code>Recreate</code> rollout so only one Pod writes to it.</li>
-        <li><strong>Credentials stay in Secrets.</strong> External PostgreSQL or MySQL, SMTP and the admin token are read from existing Kubernetes Secrets.</li>
-        <li><strong>HTTPS your way.</strong> Standard Ingress or Gateway API HTTPRoute, plus an optional NetworkPolicy.</li>
+        <li><strong>Data you keep.</strong> SQLite on a PVC retained across <code>helm uninstall</code>, with a <code>Recreate</code> rollout so only one Pod writes to it, and optional continuous backup to S3 with Litestream.</li>
+        <li><strong>Every Vaultwarden database.</strong> SQLite, PostgreSQL and MySQL/MariaDB, each tested on a cluster, with a <a href="https://github.com/pen-pal/vaultwarden-helm/blob/main/DATABASES.md">database guide</a> for TLS and operators.</li>
+        <li><strong>Credentials stay in Secrets.</strong> The database URL, SMTP and the admin token are read from existing Kubernetes Secrets.</li>
+        <li><strong>HTTPS your way.</strong> Standard Ingress or Gateway API HTTPRoute.</li>
+        <li><strong>NetworkPolicy presets.</strong> Only your proxy in; only DNS, public web, the database and SMTP out, with private ranges and cloud metadata blocked.</li>
         <li><strong>Validated values.</strong> A JSON schema rejects typos and unsafe combinations before anything reaches the cluster.</li>
         <li><strong>Verifiable releases.</strong> Signed Helm provenance and cosign-signed OCI artifacts from pinned, scanned CI.</li>
       </ul>
