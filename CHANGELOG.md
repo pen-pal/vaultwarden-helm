@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/pen-pal/vaultwarden-helm/compare/chart-v1.2.0...chart-v1.2.1) (2026-12-06)
+
+
+### Documentation
+
+* bring the migration guide and feature lists up to date ([#20](https://github.com/pen-pal/vaultwarden-helm/issues/20)) ([f0ed384](https://github.com/pen-pal/vaultwarden-helm/commit/f0ed384207d42dca9cdbb734bc4cc2becc1be499))
+
 ## [1.2.0](https://github.com/pen-pal/vaultwarden-helm/compare/chart-v1.1.0...chart-v1.2.0) (2026-12-05)
 
 
